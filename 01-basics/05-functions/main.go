@@ -6,6 +6,9 @@ import "fmt";
 func add  (a,b int)int{
 	return  a+b;
 }
+func  defered(){
+	fmt.Println("this function is defered");
+}
 //what's special here we can have multiple returns 
 func div(a,b int)(q int,r int) {
 	q= a/b;
@@ -13,6 +16,7 @@ func div(a,b int)(q int,r int) {
 	return  q,r;
 }
 func main() {
+	defer  defered()
 	fmt.Println("functions in go")	
 	fmt.Println(
 		add(2,2),
@@ -30,5 +34,8 @@ func main() {
 	func() {
 		fmt.Println("another void function");
 	}();
+	// and we have the defere key word which is basicly delaying a function execution after chaining defers stack them one after one check the example here https://go.dev/tour/flowcontrol/13 
+	
+	
 }
 
