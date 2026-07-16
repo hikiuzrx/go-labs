@@ -9,14 +9,14 @@ func main() {
 	// Size is part of the type: [3]int != [4]int.
 
 	var a [3]int              // zero-valued: [0 0 0]
-	b := [3]int{10, 20, 30}  // literal
+	b := [3]int{10, 20, 30}   // literal
 	c := [...]int{1, 2, 3, 4} // compiler counts the elements
 
 	a[0] = 99
-	fmt.Println("array a:", a)           // [99 0 0]
-	fmt.Println("array b:", b)           // [10 20 30]
-	fmt.Println("array c:", c)           // [1 2 3 4]
-	fmt.Println("len(b):", len(b))       // 3
+	fmt.Println("array a:", a)     // [99 0 0]
+	fmt.Println("array b:", b)     // [10 20 30]
+	fmt.Println("array c:", c)     // [1 2 3 4]
+	fmt.Println("len(b):", len(b)) // 3
 
 	// Arrays are VALUE types — assignment copies every element.
 	d := b
@@ -52,13 +52,13 @@ func main() {
 	// s[low:high] — includes low, excludes high.
 	// s[low:high:max] — three-index slice limits capacity too.
 
-	slice := s2[1:4]          // [20 30 40]
+	slice := s2[1:4] // [20 30 40]
 	fmt.Println("s2[1:4]:", slice)
 	fmt.Println("len:", len(slice), "cap:", cap(slice)) // len=3, cap=4
 
-	fmt.Println("s2[:3]:", s2[:3])   // [10 20 30]
-	fmt.Println("s2[2:]:", s2[2:])   // [30 40 50]
-	fmt.Println("s2[:]:", s2[:])     // full copy-view
+	fmt.Println("s2[:3]:", s2[:3]) // [10 20 30]
+	fmt.Println("s2[2:]:", s2[2:]) // [30 40 50]
+	fmt.Println("s2[:]:", s2[:])   // full copy-view
 
 	// Slices share the underlying array — mutations are visible through both.
 	slice[0] = 999
