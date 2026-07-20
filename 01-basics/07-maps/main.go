@@ -59,7 +59,6 @@ func main() {
 	} else {
 		fmt.Println("bob not found")
 	}
-
 	// combined with a short-statement if — limits scope of v3/ok to the block
 	if v3, ok := scores["carol"]; ok {
 		fmt.Println("carol:", v3)
@@ -71,8 +70,8 @@ func main() {
 
 	scores["temp"] = 50
 	fmt.Println("before delete:", scores)
-	delete(scores, "temp")           // built-in function, not a method
-	delete(scores, "doesNotExist")   // deleting a missing key is a safe no-op
+	delete(scores, "temp")         // built-in function, not a method
+	delete(scores, "doesNotExist") // deleting a missing key is a safe no-op
 	fmt.Println("after delete:", scores)
 
 	// ── 6. LENGTH ───────────────────────────────────────────────────────────
