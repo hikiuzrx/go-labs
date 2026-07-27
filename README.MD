@@ -42,8 +42,8 @@ visibility, and `init()` ordering).
 
 ## Status
 
-Only **01 — Basics** has code so far, and it's complete: 10 lessons,
-hello-world through packages/imports. **02 — Intermediate** and
+Only **01 — Basics** has code so far, and it's complete: 11 lessons,
+hello-world through methods. **02 — Intermediate** and
 **03 — Advanced** are fully planned below — lesson-by-lesson, including
 which under-the-hood deep-dive doc each one will get — but not yet built.
 The roadmap section is the actual table of contents for the finished repo,
@@ -76,6 +76,7 @@ newcomer to Go hits later.
 | 08 | [structs](./01-basics/08-structs) — value semantics, embedding | [NOTES.md](./01-basics/08-structs/NOTES.md) |
 | 09 | [pointers](./01-basics/09-pointers) | |
 | 10 | [packages-and-imports](./01-basics/10-packages-and-imports) — its own module with `mathutils/`, `importstyles/shapes`, `importstyles/sidefx` sub-packages | [NOTES.md](./01-basics/10-packages-and-imports/NOTES.md) — import path resolution, export rules, `init()` ordering |
+| 11 | [methods](./01-basics/11-methods) — value vs. pointer receivers, method sets, addressability, interface satisfaction | |
 
 ### 02 — Intermediate *(planned)*
 
