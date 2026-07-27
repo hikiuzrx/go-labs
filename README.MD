@@ -40,9 +40,23 @@ sub-packages (see `10-packages-and-imports/` for an example of a lesson that
 is itself a small multi-package module, used to demonstrate imports,
 visibility, and `init()` ordering).
 
+## Status
+
+Only **01 — Basics** has code so far, and it's complete: 10 lessons,
+hello-world through packages/imports. **02 — Intermediate** and
+**03 — Advanced** are fully planned below — lesson-by-lesson, including
+which under-the-hood deep-dive doc each one will get — but not yet built.
+The roadmap section is the actual table of contents for the finished repo,
+three tiers deep, not just a status report on what exists today.
+
 ## The roadmap
 
-### 01 — Basics
+Three tiers, each stacked with topics: **Basics** (syntax and mechanics),
+**Intermediate** (the language features and stdlib you need to build
+anything real), **Advanced** (concurrency, deep testing, and the projects
+that force it all together).
+
+### 01 — Basics ✅ done
 
 The foundation: syntax, types, and the semantics that make Go's design
 decisions click. This stage covers hello-world through packages, and is
@@ -50,46 +64,67 @@ where the value-vs-reference distinction (arrays/structs copy, slices/maps
 share) gets hammered on repeatedly because it underlies almost every bug a
 newcomer to Go hits later.
 
-Topics: hello world · variables & types · control flow · loops · functions
-& multiple returns · arrays & slices (headers, capacity growth, aliasing) ·
-maps (including the internal bucket-hashing mechanics) · structs & embedding
-· pointers · packages, modules, imports, and `init()` ordering.
+| # | Lesson | Deep-dive |
+|---|---|---|
+| 01 | [hello-world](./01-basics/01-hello-world) | |
+| 02 | [variables-and-types](./01-basics/02-variables-and-types) | |
+| 03 | [control-flow](./01-basics/03-control-flow) | |
+| 04 | [loops](./01-basics/04-loops) | |
+| 05 | [functions](./01-basics/05-functions) — multiple returns | |
+| 06 | [arrays-and-slices](./01-basics/06-arrays-and-slices) — headers, capacity growth, aliasing | |
+| 07 | [maps](./01-basics/07-maps) | [HOW_MAPS_WORK.md](./01-basics/07-maps/HOW_MAPS_WORK.md) — bucket hashing, tophash, growth/evacuation internals |
+| 08 | [structs](./01-basics/08-structs) — value semantics, embedding | [NOTES.md](./01-basics/08-structs/NOTES.md) |
+| 09 | [pointers](./01-basics/09-pointers) | |
+| 10 | [packages-and-imports](./01-basics/10-packages-and-imports) — its own module with `mathutils/`, `importstyles/shapes`, `importstyles/sidefx` sub-packages | [NOTES.md](./01-basics/10-packages-and-imports/NOTES.md) — import path resolution, export rules, `init()` ordering |
 
-### 02 — Intermediate language features
+### 02 — Intermediate *(planned)*
 
 Where Go stops looking like "C with garbage collection" and starts looking
-like Go. Interfaces and how they're satisfied implicitly, error handling as
-values rather than exceptions, `defer`/`panic`/`recover`, methods and
-receivers (value vs. pointer receivers and why it matters), generics, and
-closures.
+like Go, plus the standard-library and testing ground you need under you
+before anything concurrent makes sense. Sixteen topics:
 
-### 03 — Concurrency
+| # | Lesson | What it covers | Deep-dive |
+|---|---|---|---|
+| 01 | `interfaces` | Implicit satisfaction — no `implements` keyword, just matching method sets. `interface{}` / `any` as the zero-method case. | `HOW_INTERFACES_WORK.md` — the `iface` (type word + data word + itab) vs `eface` representation, how an itab is built and cached the first time a `(concrete type, interface)` pair is used, and why that's a genuine dynamic-dispatch cost, not just syntax sugar |
+| 02 | `error-handling` | Errors are ordinary values implementing `Error() string`, not exceptions — checked with `if err != nil`, not `try/catch`. | `NOTES.md` — wrapping with `fmt.Errorf("...: %w", err)`, unwrapping chains with `errors.Unwrap`, matching with `errors.Is`/`errors.As`, and `sentinel vs. typed error` design tradeoffs |
+| 03 | `defer-panic-recover` | `defer` stacks LIFO with arguments evaluated at defer-time, not call-time; `panic` unwinds running deferred calls on the way out; `recover` only works called directly inside a deferred function. | `NOTES.md` — worked trace of a panic unwinding through three stacked defers, and why `recover()` inside a goroutine can't save a *different* goroutine |
+| 04 | `methods-and-receivers` | Value vs. pointer receivers, and the resulting difference between a type's method set and its pointer's method set. | `NOTES.md` — why a value of type `T` fails to satisfy an interface that only `*T` implements, and how that interacts with storing values in interfaces/slices |
+| 05 | `generics` | Type parameters and constraints (`[T any]`, `[T constraints.Ordered]`), writing one generic container/algorithm instead of N copies. | `HOW_GENERICS_ARE_COMPILED.md` — GC-shape stenciling: Go's middle ground between C++'s per-type monomorphization and Java's boxed-erasure generics |
+| 06 | `closures` | Functions capturing variables from their enclosing scope by reference, not by value. | `NOTES.md` — the classic loop-variable capture bug, and how Go 1.22 changed `for` to give each iteration its own variable |
+| 07 | `io-readers-and-writers` | `io.Reader`/`io.Writer` as the two interfaces nearly everything else in `stdlib` composes around. | `NOTES.md` — how `io.Copy`, `bufio.Scanner`, and `strings.Reader` all interoperate purely through those two interfaces, no shared base type needed |
+| 08 | `os-and-files` | Reading/writing files, `os.Args`, environment variables, exit codes. | |
+| 09 | `time` | `time.Time`, `time.Duration`, timers vs. tickers, and why comparing times with `==` is usually wrong (`Equal` instead). | |
+| 10 | `encoding-json` | Marshaling/unmarshaling structs to/from JSON, struct tags, handling unknown/optional fields. | `HOW_JSON_MARSHALING_WORKS.md` — `encoding/json`'s use of reflection to walk struct fields at runtime, and what that costs vs. codegen-based alternatives (`sqlc`-style) |
+| 11 | `net-http-basics` | A minimal HTTP server and client using only `net/http` — handlers, `ServeMux` routing, middleware as function wrapping. | `NOTES.md` — `http.Handler` as a one-method interface, and how middleware is just `func(Handler) Handler` composition, no framework required |
+| 12 | `flag` | Parsing command-line flags with the standard `flag` package before reaching for Cobra. | |
+| 13 | `tooling` | `go vet` (static analysis), `gofmt` (AST-based formatting, not regex), `go doc`, and how modules/`go.sum` pin dependency versions. | `NOTES.md` — Minimal Version Selection (MVS), Go's deliberately simpler alternative to SAT-solver-based dependency resolution |
+| 14 | `basic-tests` | `func TestXxx(t *testing.T)`, `t.Error` vs `t.Fatal`, and how `go test` discovers tests by name + signature convention alone. | |
+| 15 | `table-driven-tests` | The idiomatic Go pattern: a slice of input/expected-output structs looped over with `t.Run` per case. | |
+| 16 | `subtests-and-helpers` | `t.Run` for named subtests (and selective `-run` filtering), `t.Helper()` for cleaner failure line numbers. | |
 
-Go's headline feature, treated as its own stage rather than a footnote:
-goroutines, channels (buffered/unbuffered, directional types, `select`),
-the `sync` package (`Mutex`, `WaitGroup`, `Once`), the `context` package for
-cancellation and deadlines, and the common concurrency bugs (races, leaks,
-deadlocks) produced and diagnosed on purpose with the race detector.
+### 03 — Advanced *(planned)*
 
-### 04 — Standard library & tooling
+Concurrency, the deepest under-the-hood write-ups in the repo (because
+"just add `go`" hides a scheduler and a wait-queue-based channel
+implementation), the testing techniques that go beyond tables, and the
+capstone projects that force everything above into one codebase. Thirteen
+topics:
 
-A tour of the parts of `stdlib` you reach for constantly in real programs —
-`io`, `os`, `time`, `encoding/json`, `net/http` at a basic level, `flag` —
-alongside the tooling that goes with them: `go vet`, `gofmt`, modules and
-versioning, and `go doc`.
-
-### 05 — Testing
-
-Go's built-in testing philosophy: table-driven tests, `testing.T` and
-`testing.B` (benchmarks), subtests, fuzzing, and enough of the mocking/test
-double story to know when *not* to reach for a framework.
-
-### 06 — Small projects
-
-Where the earlier stages stop being isolated lessons and get combined into
-something with moving parts — a CLI tool, a small HTTP service, a
-concurrent worker pool — sized to force integration of concurrency, error
-handling, and testing in one place rather than one concept at a time.
+| # | Lesson | What it covers | Deep-dive |
+|---|---|---|---|
+| 01 | `goroutines` | Launching goroutines with `go f()`, and why they're cheap (2KB growable stacks) compared to OS threads. | `HOW_GOROUTINES_ARE_SCHEDULED.md` — the GMP model (Goroutines / Machine threads / Processors), cooperative + preemptive scheduling points, and work-stealing between Ps |
+| 02 | `channels-unbuffered` | Unbuffered channels as a synchronous rendezvous — send blocks until a receiver is ready, and vice versa. | `HOW_CHANNELS_WORK.md` — the `hchan` struct, `sendq`/`recvq` wait queues, and how an unbuffered send hands its value directly to a parked receiver's stack |
+| 03 | `channels-buffered-and-directional` | Buffered channels (`make(chan T, n)`) as a bounded queue, and directional channel types (`chan<-`, `<-chan`) as a compile-time contract. | *(same doc as above, buffered-case section)* |
+| 04 | `select` | Waiting on multiple channel operations at once; the `default` case for non-blocking attempts. | `NOTES.md` — pseudo-random case selection among simultaneously-ready cases, and why that's a deliberate anti-starvation choice |
+| 05 | `sync-primitives` | `sync.Mutex`/`RWMutex` for shared-state protection, `sync.WaitGroup` for fan-out/fan-in, `sync.Once` for one-time init. | `NOTES.md` — why a channel-based solution isn't always simpler than a mutex ("share memory by communicating" has limits) |
+| 06 | `context` | `context.Context` for cancellation, deadlines, and request-scoped values across API boundaries. | `HOW_CONTEXT_CANCELLATION_PROPAGATES.md` — the parent/child context tree, and how closing one channel cancels an entire subtree |
+| 07 | `concurrency-bugs` | Deliberately reproducing a data race, a goroutine leak, and a deadlock — then fixing each. | `NOTES.md` — reading `go run -race` output line by line, plus a leak-detection recipe using `runtime.NumGoroutine()` |
+| 08 | `benchmarks` | `func BenchmarkXxx(b *testing.B)`, reading `ns/op`/`allocs/op` output, avoiding compiler-optimized-away benchmarks. | `NOTES.md` — why `b.N` is chosen adaptively by the benchmark runner rather than fixed by the test author |
+| 09 | `fuzzing` | `func FuzzXxx(f *testing.F)`, seed corpus vs. generated corpus, and what fuzzing catches that table tests don't. | |
+| 10 | `mocks-and-test-doubles` | Defining small interfaces at the point of use so a real implementation can be swapped for a fake/mock in tests — and when a generated mock (`mockery`/`gomock`) is worth the codegen step vs. a hand-written fake. | |
+| 11 | `cli-task-tracker` (project) | `flag` parsing, file-backed persistence (`encoding/json` + `os`), table-driven tests over the whole command surface. | |
+| 12 | `http-rest-service` (project) | `net/http` routing, request-scoped `context`, structured error responses, integration tests against a real listener. | |
+| 13 | `concurrent-worker-pool` (project) | Goroutines + buffered channels as a bounded job queue, `context` for graceful shutdown, `-race`-clean under load. | |
 
 ## Beyond this roadmap
 
