@@ -237,7 +237,7 @@ func demoTypedNil() {
 	// Go beginner (and plenty of experienced Gophers) at least once.
 	fmt.Println("doWork(false) -> err != nil:", err != nil)
 	fmt.Println("doWork(false) -> err:", err)
-
+	// note
 	// WHY: an interface value is the TWO-WORD pair (type, data). When we
 	// returned the *MyError variable `err` (nil, but statically typed as
 	// *MyError) as an `error`, the interface value became:
