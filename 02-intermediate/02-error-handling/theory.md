@@ -52,7 +52,7 @@ if err != nil {
 // only now is `q` meaningful
 ```
 
-Yes, `if err != nil` is everywhere. That verbosity is intentional: every
+Yes  `if err != nil` is everywhere. That verbosity is intentional: every
 failure is visible and explicit at the exact point it can happen.
 
 ---
