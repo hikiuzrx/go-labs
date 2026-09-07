@@ -27,13 +27,12 @@ flowchart TB
     CPU1[["CPU core"]]
 
     P0 <--> M0 --> CPU0
-    P1 <--> M1 --> CPU1
+   P1 <--> M1 --> CPU1
 
     GQ[("Global queue\nG6, G7, G8 ...")]
     GQ -. overflow / fallback .-> P0
     GQ -. overflow / fallback .-> P1
 ```
-
 ---
 
 ## 2. Scheduling priority: local → steal → global
@@ -113,15 +112,15 @@ sequenceDiagram
 stateDiagram-v2
     [*] --> Runnable: go f()
     Runnable --> Running: picked up by an M (via a P)
-    Running --> Runnable: preempted / yields<br/>(e.g. long-running loop)
-    Running --> Waiting: blocks on channel, mutex,<br/>syscall, network, timer
-    Waiting --> Runnable: unblocked<br/>(data arrives, lock freed, timer fires)
+    Running --> Runnable: preempted / yields\n(e.g. long-running loop)
+    Running --> Waiting: blocks on channel, mutex,\nsyscall, network, timer
+    Waiting --> Runnable: unblocked\n(data arrives, lock freed, timer fires)
     Running --> [*]: function returns
     Running --> Dead: unrecovered panic
     Dead --> [*]
 ```
 
----
+-- 
 
 ## 6. `main` exits → everything stops
 
