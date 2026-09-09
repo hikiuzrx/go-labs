@@ -42,12 +42,13 @@ visibility, and `init()` ordering).
 
 ## Status
 
-Only **01 — Basics** has code so far, and it's complete: 11 lessons,
-hello-world through methods. **02 — Intermediate** and
-**03 — Advanced** are fully planned below — lesson-by-lesson, including
-which under-the-hood deep-dive doc each one will get — but not yet built.
-The roadmap section is the actual table of contents for the finished repo,
-three tiers deep, not just a status report on what exists today.
+**01 — Basics** is complete: 11 lessons, hello-world through methods.
+**02 — Intermediate** is in progress — interfaces through net/http basics
+have code; the remaining stdlib/testing topics are still planned.
+**03 — Advanced** is fully planned below — lesson-by-lesson, including which
+under-the-hood deep-dive doc each one will get — but not yet built. The
+roadmap section is the actual table of contents for the finished repo, three
+tiers deep, not just a status report on what exists today.
 
 ## The roadmap
 
@@ -96,7 +97,7 @@ before anything concurrent makes sense. Sixteen topics:
 | 08 | `os-and-files` | Reading/writing files, `os.Args`, environment variables, exit codes. | |
 | 09 | `time` | `time.Time`, `time.Duration`, timers vs. tickers, and why comparing times with `==` is usually wrong (`Equal` instead). | |
 | 10 | `encoding-json` | Marshaling/unmarshaling structs to/from JSON, struct tags, handling unknown/optional fields. | `HOW_JSON_MARSHALING_WORKS.md` — `encoding/json`'s use of reflection to walk struct fields at runtime, and what that costs vs. codegen-based alternatives (`sqlc`-style) |
-| 11 | `net-http-basics` | A minimal HTTP server and client using only `net/http` — handlers, `ServeMux` routing, middleware as function wrapping. | `NOTES.md` — `http.Handler` as a one-method interface, and how middleware is just `func(Handler) Handler` composition, no framework required |
+| 11 | [net-http-basics](./02-intermediate/14-net-http-basics) ✅ | A minimal HTTP server and client using `net`/`net/http` — handlers, `ServeMux` routing, middleware as function wrapping, and a client that always sets a timeout and closes `resp.Body`. | [`theory.md`](./02-intermediate/14-net-http-basics/theory.md) — `http.Handler` as a one-method interface, and how middleware is just `func(Handler) Handler` composition, no framework required |
 | 12 | `flag` | Parsing command-line flags with the standard `flag` package before reaching for Cobra. | |
 | 13 | `tooling` | `go vet` (static analysis), `gofmt` (AST-based formatting, not regex), `go doc`, and how modules/`go.sum` pin dependency versions. | `NOTES.md` — Minimal Version Selection (MVS), Go's deliberately simpler alternative to SAT-solver-based dependency resolution |
 | 14 | `basic-tests` | `func TestXxx(t *testing.T)`, `t.Error` vs `t.Fatal`, and how `go test` discovers tests by name + signature convention alone. | |
