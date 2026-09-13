@@ -132,7 +132,6 @@ func main() {
 		fmt.Printf("status=%d content-type=%s body=%s\n",
 			resp.StatusCode, resp.Header.Get("Content-Type"), body)
 	}
-	fmt.Println("empty commit")
 	// === 6. graceful shutdown ===
 	//
 	// server.Close() drops connections immediately. server.Shutdown(ctx)
