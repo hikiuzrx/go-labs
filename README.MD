@@ -48,7 +48,10 @@ visibility, and `init()` ordering).
 **02 — Intermediate** is nearly complete: 13 of 14 lessons are runnable, each
 with a `theory.md` deep-dive; only `modules-and-dependency-management` is
 theory-only (no runnable demo — `go mod`/`go.sum` mechanics don't need one).
-**03 — Advanced** and **04 — Projects** exist as scaffolded, empty lesson
+**03 — Advanced** is underway: 4 of 11 lessons are runnable, each with a
+`theory.md` deep-dive (`context-package`, `sync-primitives`,
+`concurrency-patterns`, `reflection`); the remaining seven are scaffolded,
+empty lesson folders. **04 — Projects** exists as scaffolded, empty lesson
 folders — the roadmap below is the table of contents for what each one will
 hold, not yet built.
 
@@ -105,18 +108,18 @@ before anything concurrent makes sense. Fourteen topics, 13 runnable:
 | 13 | [go-toolchain](./02-intermediate/13-go-toolchain) ✅ | `go build`/`run`/`install`, cross-compiling with `GOOS`/`GOARCH`, `go vet`, and the rest of the single `go` binary's subcommands. | [`theory.md`](./02-intermediate/13-go-toolchain/theory.md) |
 | 14 | [net-http-basics](./02-intermediate/14-net-http-basics) ✅ | A minimal HTTP server and client using `net`/`net/http` — handlers, `ServeMux` routing, middleware as function wrapping, and a client that always sets a timeout and closes `resp.Body`. | [`theory.md`](./02-intermediate/14-net-http-basics/theory.md) — `http.Handler` as a one-method interface, and how middleware is just `func(Handler) Handler` composition, no framework required |
 
-### 03 — Advanced *(scaffolded, not yet built)*
+### 03 — Advanced 🟡 underway
 
 Deeper concurrency primitives, reflection, and the lowest-level "how the
 runtime actually does this" topics — the deepest under-the-hood write-ups in
-the repo will live here. Folders exist; lessons don't yet. Eleven topics:
+the repo live here. Four of eleven topics built so far:
 
-| # | Lesson | What it'll cover |
-|---|---|---|
-| 01 | [context-package](./03-advanced/01-context-package) | `context.Context` for cancellation, deadlines, and request-scoped values across API boundaries — and how closing one channel cancels an entire parent/child tree. |
-| 02 | [sync-primitives](./03-advanced/02-sync-primitives) | `sync.Mutex`/`RWMutex` for shared-state protection, `sync.WaitGroup` for fan-out/fan-in, `sync.Once` for one-time init. |
-| 03 | [concurrency-patterns](./03-advanced/03-concurrency-patterns) | Worker pools, fan-in/fan-out, pipelines — and deliberately reproducing a data race, a goroutine leak, and a deadlock, then fixing each. |
-| 04 | [reflection](./03-advanced/04-reflection) | `reflect.Type`/`reflect.Value`, and what `encoding/json`-style libraries pay for inspecting structs at runtime. |
+| # | Lesson | What it covers | Deep-dive |
+|---|---|---|---|
+| 01 | [context-package](./03-advanced/01-context-package) ✅ | `context.Context` for cancellation, deadlines, and request-scoped values across API boundaries — and how closing one channel cancels an entire parent/child tree. | [`theory.md`](./03-advanced/01-context-package/theory.md) |
+| 02 | [sync-primitives](./03-advanced/02-sync-primitives) ✅ | `sync.Mutex`/`RWMutex` for shared-state protection, `sync.WaitGroup` for fan-out/fan-in, `sync.Once` for one-time init. | [`theory.md`](./03-advanced/02-sync-primitives/theory.md) |
+| 03 | [concurrency-patterns](./03-advanced/03-concurrency-patterns) ✅ | Worker pools, fan-in/fan-out, pipelines, and a semaphore-bounded pipeline stage. | [`theory.md`](./03-advanced/03-concurrency-patterns/theory.md) |
+| 04 | [reflection](./03-advanced/04-reflection) ✅ | `reflect.Type`/`reflect.Value`, settability, and what `encoding/json`-style libraries pay for inspecting structs at runtime — built around Rob Pike's ["Laws of Reflection"](https://go.dev/blog/laws-of-reflection). | [`theory.md`](./03-advanced/04-reflection/theory.md) |
 | 05 | [cgo](./03-advanced/05-cgo) | Calling into C from Go, the cost of crossing the cgo boundary, and when it's worth it. |
 | 06 | [profiling-and-benchmarks](./03-advanced/06-profiling-and-benchmarks) | `func BenchmarkXxx(b *testing.B)`, `pprof`, reading `ns/op`/`allocs/op`, and avoiding compiler-optimized-away benchmarks. |
 | 07 | [build-tags](./03-advanced/07-build-tags) | `//go:build` constraints for platform- or environment-specific files. |

@@ -1,5 +1,11 @@
 # Reflection: Inspecting Types and Values at Runtime
 
+> **Source:** this lesson's mental model comes from Rob Pike's
+> ["The Laws of Reflection"](https://go.dev/blog/laws-of-reflection) (The Go
+> Blog, 2011) — the canonical explanation of why `reflect` is shaped the way
+> it is. Sections 1, 2, and 5 below are this repo's working-through of its
+> three laws; §9 restates them directly.
+
 Go is statically typed — the compiler knows every variable's type before the
 program runs, and almost all of the language (methods, struct fields,
 interface satisfaction) is resolved at compile time. Reflection, the
@@ -305,6 +311,31 @@ struct type is, from the cache's point of view, a new key every time.
   same result with compile-time type safety and none of reflection's cost or
   panic risk. Reach for `reflect` only once a plain type switch stops being
   expressible, not by default.
+
+## 9. Pike's three laws, restated
+
+Everything in §1–§5 is one way of arriving at the three rules the blog post
+builds the whole package around. `main.go`'s `law1`/`law2`/`law3` functions
+are a direct, runnable demonstration of each:
+
+1. **Reflection goes from an interface value to a reflection object.**
+   `reflect.TypeOf`/`reflect.ValueOf` both take `any` — passing a concrete
+   value in *is* the interface conversion that glues the type descriptor to
+   the value (§1); there's no overload that skips it. See `law1`.
+2. **Reflection goes from a reflection object back to an interface value.**
+   `Value.Interface()` is the exact inverse of `ValueOf` — it repacks the
+   (type, data) pair into an `any`, which is why `fmt.Println(v.Interface())`
+   prints the original value correctly without a type assertion. See `law2`.
+3. **To modify a reflection object, the value must be settable.**
+   `reflect.ValueOf(x)` always holds a *copy* of `x`, the same as passing `x`
+   to any ordinary function — so `Set*` panics unless `v` was reached through
+   a pointer's `.Elem()` (§5). See `law3`.
+
+The post's own worked example — getting from an unsettable
+`reflect.ValueOf(x)` to a settable `reflect.ValueOf(&x).Elem()` — is exactly
+§5 above; this repo's version just does it on a struct field instead of a
+bare `float64`, which is the shape `encoding/json`'s `Unmarshal` actually
+needs (write into caller-owned struct fields by name).
 
 ---
 
