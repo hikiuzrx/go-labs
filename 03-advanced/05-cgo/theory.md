@@ -314,6 +314,49 @@ Consequences:
   not supported, and a C `abort`/segfault kills the process with no Go
   recover possible.
 
+### Is a cgo call a syscall?
+
+No. A C function call made through cgo is **not** a syscall. The confusion
+comes from the runtime's naming: cgo goes through a function called
+`entersyscall`, but that is **scheduler bookkeeping**, not a trip into the
+kernel.
+
+**What a real syscall is.** A syscall is a request **to the OS kernel**: read a
+file, open a socket, allocate pages. The CPU executes a special instruction
+(`syscall` on amd64) that switches from **user mode into kernel mode**. The
+kernel does the work, then returns control to your program.
+
+**What a C function call is.** Calling `add` is a normal `CALL` instruction: a
+jump to another address **in your own program**, still in user mode. The kernel
+is not involved; `add` is pure arithmetic.
+
+Some C functions do make syscalls internally. `fopen` calls into libc, which
+issues the `open` syscall. That is the C code's own business, exactly as in a C
+program. cgo itself adds no syscall.
+
+**Why cgo calls `entersyscall`.** To the **scheduler**, a C call and a syscall
+create the same situation: an M is busy running code that Go cannot preempt (no
+safe points, no stack checks), cannot inspect, and cannot predict the duration
+of. The runtime already had a state machine for that, built for real syscalls,
+so cgo reuses it:
+
+1. `entersyscall` marks the goroutine as "in syscall" and its P as detachable.
+2. If the call runs long (sysmon checks roughly every 20µs), sysmon **hands the
+   P to another M** so other goroutines keep running.
+3. `exitsyscall` reacquires a P: the old one if still free, otherwise any idle
+   one, otherwise the goroutine waits in the run queue.
+
+`entersyscall` really means "this M is leaving the scheduler's control for a
+while." A clearer name would have been `enterforeign`.
+
+**Visible consequence.** Because of this reuse, tools report cgo time **as if it
+were syscall time**. In `go tool trace`, a goroutine running C code shows up in
+the syscall state, even when the C code is just doing math.
+
+**Takeaway.** A C call is a plain user-space function call. cgo borrows the
+runtime's syscall bookkeeping because, to the scheduler, both mean "an M is
+temporarily outside my control."
+
 ## 7. Calling Go from C (`//export`)
 
 Go functions become callable from C with an `//export` comment directly above
