@@ -26,7 +26,7 @@ func (r Rectangle) TryScaleByValue(factor float64) {
 // use this when the method needs to mutate, or when the struct is large
 // enough that copying it on every call would be wasteful.
 func (r *Rectangle) Scale(factor float64) {
-	r.Width *= factor  // shorthand for (*r).Width *= factor
+	r.Width *= factor // shorthand for (*r).Width *= factor
 	r.Height *= factor
 }
 
@@ -46,6 +46,7 @@ func (c Celsius) ToFahrenheit() float64 {
 // the "method set" of a type is the list of methods you can call on it.
 //   - T's method set  : only methods with a value receiver (func (t T) ...)
 //   - *T's method set : BOTH value-receiver and pointer-receiver methods
+//
 // this matters most for interface satisfaction: an interface requiring a
 // pointer-receiver method is only satisfied by *T, never by T.
 type Shape interface {
@@ -88,7 +89,7 @@ func main() {
 	// a literal is also not addressable -- can't take &Rectangle{1, 2} in one
 	// step and call a pointer method on the temporary... except you actually
 	// can via &Rectangle{...}, since & explicitly creates an addressable value:
-	Rectangle{5, 6}.Area() // fine: Area has a value receiver, no address needed
+	Rectangle{5, 6}.Area()      // fine: Area has a value receiver, no address needed
 	(&Rectangle{5, 6}).Scale(2) // fine: explicit & gives Scale something to point at
 	// but Rectangle{5, 6}.Scale(2) alone would NOT compile -- the literal itself
 	// isn't addressable, and Go won't silently take its address for you.

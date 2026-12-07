@@ -57,9 +57,9 @@ func demoCaptureByReference() {
 	x := 10
 	print := func() { fmt.Println("  x is", x) }
 
-	print()  // x is 10
-	x = 20   // mutate the shared variable AFTER creating the closure
-	print()  // x is 20  -- the closure sees the new value
+	print() // x is 10
+	x = 20  // mutate the shared variable AFTER creating the closure
+	print() // x is 20  -- the closure sees the new value
 
 	// It works the other way too: a closure can mutate the outer variable.
 	inc := func() { x++ }
@@ -85,8 +85,8 @@ func demoStatefulGenerator() {
 	fmt.Println("--- 3. a stateful generator ---")
 
 	acc := accumulator(100)
-	fmt.Println(acc(10)) // 110
-	fmt.Println(acc(5))  // 115
+	fmt.Println(acc(10))  // 110
+	fmt.Println(acc(5))   // 115
 	fmt.Println(acc(-15)) // 100
 }
 

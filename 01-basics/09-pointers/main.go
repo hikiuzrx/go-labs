@@ -97,13 +97,13 @@ func main() {
 	// --- pointer to pointer: rare, but exists ---
 	y := 5
 	py := &y
-	ppy := &py // **int
+	ppy := &py                     // **int
 	fmt.Println("**ppy ->", **ppy) // dereference twice to get back to y
 
 	// --- comparing pointers: compares addresses, not pointed-to values ---
 	a, b := 5, 5
 	pa1, pa2, pb := &a, &a, &b
-	fmt.Println("pa1 == pa2:", pa1 == pa2) // true  -- same address (both point to a)
-	fmt.Println("pa1 == pb:", pa1 == pb)   // false -- different variables, different addresses
+	fmt.Println("pa1 == pa2:", pa1 == pa2)   // true  -- same address (both point to a)
+	fmt.Println("pa1 == pb:", pa1 == pb)     // false -- different variables, different addresses
 	fmt.Println("*pa1 == *pb:", *pa1 == *pb) // true -- values happen to be equal
 }
