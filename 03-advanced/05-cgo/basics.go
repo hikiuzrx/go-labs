@@ -2,6 +2,7 @@ package main
 
 /*
 #cgo CFLAGS: -I${SRCDIR}
+#cgo LDFLAGS: -lm
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
