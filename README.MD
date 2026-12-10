@@ -1,20 +1,43 @@
+<p align="center">
+  <a href="https://go-labs-site.vercel.app">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.svg">
+      <img src="./.github/assets/banner-light.svg" alt="go-labs — Read how Go works. Then run it." width="100%">
+    </picture>
+  </a>
+</p>
 
+<p align="center">
+  <a href="https://go-labs-site.vercel.app"><img src="https://img.shields.io/badge/read_it_online-go--labs--site.vercel.app-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Read it online"></a>
+  <img src="https://img.shields.io/badge/lessons-30-5DC9E2?style=for-the-badge" alt="30 lessons">
+  <img src="https://img.shields.io/badge/flashcards-191-CE3262?style=for-the-badge" alt="191 flashcards">
+  <img src="https://img.shields.io/badge/go-1.24%2B-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go 1.24+">
+</p>
 
-## go-labs
+<p align="center">
+  <b><a href="https://go-labs-site.vercel.app">Open the course</a></b> ·
+  <a href="#the-roadmap">Roadmap</a> ·
+  <a href="#how-this-repo-is-organized">Run it locally</a> ·
+  <a href="https://github.com/hikiuzrx/GoLabs-website">Website source</a>
+</p>
 
-A hands-on, self-directed roadmap for learning Go — from first principles up
-through the standard library, concurrency, tooling, and into real backend
-work. This is not a tutorial you read; it's a lab you run. Every topic lives
-in its own runnable Go program with inline commentary written at the moment
-of learning it, plus deeper `NOTES.md`/`theory.md` write-ups for the topics
-that reward a longer explanation (how maps work under the hood, how packages
-resolve imports, etc.).
+---
 
-The guiding idea: understand the *mechanics* of the language — value vs.
-reference semantics, how a slice's header works, why maps panic on
-concurrent writes, how `init()` ordering is resolved — not just the syntax
-needed to make something compile. Each lesson is meant to be read top to
-bottom like a story, then run, then poked at and broken on purpose.
+**go-labs** is a hands-on course in how Go actually works — from first
+principles up through the standard library, concurrency, tooling, and the
+runtime. It's a lab, not a tutorial: every topic is its own runnable Go
+program with inline commentary, paired with a `theory.md` that explains the
+*mechanics* underneath — value vs. reference semantics, how a slice header
+works, why maps panic on concurrent writes, how the scheduler steals work.
+
+> [!TIP]
+> **Read it on the web: [go-labs-site.vercel.app](https://go-labs-site.vercel.app)** — each lesson's theory
+> sits beside its code, which you can **edit and run in the page** (no Go install
+> needed). Flashcards with spaced repetition and a GitHub-style activity streak
+> help it stick; sign in with GitHub to keep your progress across devices.
+
+Each lesson is meant to be read top to bottom like a story, then run, then
+poked at and broken on purpose.
 
 ## How this repo is organized
 
@@ -27,7 +50,8 @@ individual lessons — each one a self-contained `package main` with a
 NN-stage-name/
 └── NN-lesson-name/
     ├── main.go              # the lesson itself — runnable, heavily commented
-    └── NOTES.md/theory.md   # optional deep-dive for topics that need one
+    ├── theory.md            # the deep-dive: what's happening underneath
+    └── cards.md             # flashcards — each "## " heading is a question
 ```
 
 Every lesson is designed to be run, not just read:
@@ -44,16 +68,15 @@ visibility, and `init()` ordering).
 
 ## Status
 
-**01 — Basics** is complete: 11 lessons, hello-world through methods.
-**02 — Intermediate** is nearly complete: 13 of 14 lessons are runnable, each
-with a `theory.md` deep-dive; only `modules-and-dependency-management` is
-theory-only (no runnable demo — `go mod`/`go.sum` mechanics don't need one).
-**03 — Advanced** is underway: 4 of 11 lessons are runnable, each with a
-`theory.md` deep-dive (`context-package`, `sync-primitives`,
-`concurrency-patterns`, `reflection`); the remaining seven are scaffolded,
-empty lesson folders. **04 — Projects** exists as scaffolded, empty lesson
-folders — the roadmap below is the table of contents for what each one will
-hold, not yet built.
+| Stage | Progress |
+|---|---|
+| **01 — Basics** | ✅ 11 / 11 lessons |
+| **02 — Intermediate** | ✅ 14 / 14 lessons (13 runnable, `modules-and-dependency-management` is theory-only) |
+| **03 — Advanced** | 🟡 5 / 11 lessons — `context-package`, `sync-primitives`, `concurrency-patterns`, `reflection`, `cgo` |
+| **04 — Projects** | ⏳ scaffolded — the roadmap below is the table of contents |
+
+Every finished lesson has a `theory.md` deep-dive and a `cards.md` deck — 191
+flashcards in total — and is published on [the website](https://go-labs-site.vercel.app).
 
 ## The roadmap
 
@@ -85,7 +108,7 @@ newcomer to Go hits later.
 | 10 | [packages-and-imports](./01-basics/10-packages-and-imports) — its own module with `mathutils/`, `importstyles/shapes`, `importstyles/sidefx` sub-packages | [NOTES.md](./01-basics/10-packages-and-imports/NOTES.md) — import path resolution, export rules, `init()` ordering |
 | 11 | [methods](./01-basics/11-methods) — value vs. pointer receivers, method sets, addressability, interface satisfaction | |
 
-### 02 — Intermediate 🟡 nearly done
+### 02 — Intermediate ✅ done
 
 Where Go stops looking like "C with garbage collection" and starts looking
 like Go, plus the standard-library and testing ground you need under you
@@ -112,7 +135,7 @@ before anything concurrent makes sense. Fourteen topics, 13 runnable:
 
 Deeper concurrency primitives, reflection, and the lowest-level "how the
 runtime actually does this" topics — the deepest under-the-hood write-ups in
-the repo live here. Four of eleven topics built so far:
+the repo live here. Five of eleven topics built so far:
 
 | # | Lesson | What it covers | Deep-dive |
 |---|---|---|---|
@@ -120,7 +143,7 @@ the repo live here. Four of eleven topics built so far:
 | 02 | [sync-primitives](./03-advanced/02-sync-primitives) ✅ | `sync.Mutex`/`RWMutex` for shared-state protection, `sync.WaitGroup` for fan-out/fan-in, `sync.Once` for one-time init. | [`theory.md`](./03-advanced/02-sync-primitives/theory.md) |
 | 03 | [concurrency-patterns](./03-advanced/03-concurrency-patterns) ✅ | Worker pools, fan-in/fan-out, pipelines, and a semaphore-bounded pipeline stage. | [`theory.md`](./03-advanced/03-concurrency-patterns/theory.md) |
 | 04 | [reflection](./03-advanced/04-reflection) ✅ | `reflect.Type`/`reflect.Value`, settability, and what `encoding/json`-style libraries pay for inspecting structs at runtime — built around Rob Pike's ["Laws of Reflection"](https://go.dev/blog/laws-of-reflection). | [`theory.md`](./03-advanced/04-reflection/theory.md) |
-| 05 | [cgo](./03-advanced/05-cgo) | Calling into C from Go, the cost of crossing the cgo boundary, and when it's worth it. |
+| 05 | [cgo](./03-advanced/05-cgo) ✅ | Calling C from Go and Go from C: the toolchain, how bindings are generated, callbacks with `cgo.Handle`, and keeping cgo contained in big projects. | [`theory.md`](./03-advanced/05-cgo/theory.md) |
 | 06 | [profiling-and-benchmarks](./03-advanced/06-profiling-and-benchmarks) | `func BenchmarkXxx(b *testing.B)`, `pprof`, reading `ns/op`/`allocs/op`, and avoiding compiler-optimized-away benchmarks. |
 | 07 | [build-tags](./03-advanced/07-build-tags) | `//go:build` constraints for platform- or environment-specific files. |
 | 08 | [embedding](./03-advanced/08-embedding) | Struct and interface embedding as Go's alternative to inheritance — promoted fields/methods and the ambiguity rules. |
@@ -153,3 +176,13 @@ after working through the stages above. Treat it as the reading list for
   was written against)
 - No external dependencies for the language-fundamentals stages — the point
   is to build intuition against the standard library first
+
+## Credits
+
+The go-labs gopher is adapted from the Go gopher, designed by
+[Renée French](https://go.dev/blog/gopher) and licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+<p align="center">
+  <a href="https://go-labs-site.vercel.app"><b>Are you ready to become a gopher?</b> → go-labs-site.vercel.app</a>
+</p>
