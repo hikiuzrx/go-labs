@@ -153,7 +153,7 @@ func randomSelectionExample() {
 	ch2 := make(chan int, 1)
 
 	counts := map[string]int{}
-	for i := range 10 {
+	for range 10 {
 		// fill both every iteration so both cases are ready when select runs
 		ch1 <- 1
 		ch2 <- 2
