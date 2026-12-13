@@ -202,3 +202,64 @@ directly. Two ways around it:
 | Delete | `delete(m, k)` | no-op if key absent |
 | Compare | `reflect.DeepEqual(m1, m2)` | `==` only works against `nil` |
 | Pass to function | copies the header, not the data | mutations are visible to caller |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Write to a nil map
+
+```go
+var m map[string]int
+m["a"] = 1
+```
+
+<details>
+<summary>What happens</summary>
+
+**`panic: assignment to entry in nil map`**. *Reading* a nil map is fine (you get
+the zero value) and so is `len`, but writing needs a real hash table behind it.
+Use `make` or a literal.
+
+</details>
+
+### 2. Mutate a struct field in place
+
+With a `map[string]Point`, try `m["a"].X = 2`.
+
+<details>
+<summary>What happens</summary>
+
+`cannot assign to struct field m["a"].X in map`. Map values aren't addressable,
+because the map can move them when it grows. Read, modify, write back, or store
+`*Point` instead (section 9 of this lesson).
+
+</details>
+
+### 3. Write from two goroutines
+
+```go
+m := map[int]int{}
+var wg sync.WaitGroup
+for g := range 2 {
+    wg.Add(1)
+    go func() {
+        defer wg.Done()
+        for i := range 1_000_000 { m[i] = g }
+    }()
+}
+wg.Wait()
+```
+
+<details>
+<summary>What happens</summary>
+
+**`fatal error: concurrent map writes`**. That's a *fatal error*, not a panic:
+`recover` can't catch it. Maps aren't safe for concurrent use. Guard them with
+a `sync.Mutex` (see `03-advanced/02-sync-primitives`) or use `sync.Map`.
+
+</details>

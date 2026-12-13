@@ -159,3 +159,69 @@ is better as a struct.
 - Great for generators, callbacks, encapsulated state, and deferred logic.
 - The `3 3 3` loop bug is fixed in Go 1.22+, but the capture-the-variable rule
   still governs everything else.
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Share a captured counter across goroutines
+
+```go
+n := 0
+var wg sync.WaitGroup
+for range 1000 {
+    wg.Add(1)
+    go func() { defer wg.Done(); n++ }()
+}
+wg.Wait()
+fmt.Println(n)
+```
+
+Then run it with `go run -race main.go`.
+
+<details>
+<summary>What happens</summary>
+
+It often prints **less than 1000**, and `-race` reports **`WARNING: DATA RACE`**.
+Every closure captures the *same* `n` by reference, and `n++` is a
+read-modify-write, not one atomic step.
+
+</details>
+
+### 2. Defer an argument vs. defer a closure
+
+```go
+x := 1
+defer fmt.Println("arg:", x)
+defer func() { fmt.Println("closure:", x) }()
+x = 2
+```
+
+<details>
+<summary>What happens</summary>
+
+`closure: 2` then `arg: 1`. Deferred *arguments* are evaluated when the `defer`
+statement runs. A closure reads the variable when it finally executes.
+
+</details>
+
+### 3. A recursive closure
+
+```go
+fib := func(n int) int {
+    if n < 2 { return n }
+    return fib(n-1) + fib(n-2)
+}
+```
+
+<details>
+<summary>What happens</summary>
+
+`undefined: fib`. With `:=`, the name doesn't exist until the right-hand side is
+finished. Declare it first: `var fib func(int) int`, then `fib = func...`.
+
+</details>

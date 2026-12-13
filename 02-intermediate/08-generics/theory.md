@@ -213,3 +213,52 @@ Trade-offs to keep in mind:
   an interface, giving compile-time selection with runtime dispatch inside.
 - They don't replace interfaces (no runtime polymorphism) and don't add
   operator overloading — know the boundaries before reaching for `[T any]`.
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Order something unorderable
+
+Call `Min(User{Name: "a"}, User{Name: "b"})`.
+
+<details>
+<summary>What happens</summary>
+
+`User does not satisfy cmp.Ordered (User missing in ~int | ~int8 | … | ~string)`.
+The constraint is checked at compile time, and the error spells out the
+whole type set. There's no runtime surprise and no `interface{}` casting.
+
+</details>
+
+### 2. Remove a `~`
+
+Change `Number` to `int | float64`, then call `Sum` on a
+`[]Celsius` where `type Celsius float64`.
+
+<details>
+<summary>What happens</summary>
+
+`Celsius does not satisfy Number (possibly missing ~ for float64 in Number)`.
+Without `~`, the constraint accepts *exactly* `float64`. With it, any type whose
+*underlying* type is `float64` qualifies. The compiler even suggests the fix.
+
+</details>
+
+### 3. Mix the type argument
+
+Try `Add(1, 2.5)`, then `a := 1; Add(a, 2.5)`.
+
+<details>
+<summary>What happens</summary>
+
+The first **works** and returns `3.5`: both are untyped constants, so
+inference picks `float64`. The second fails with
+`cannot use 2.5 (untyped float constant) as int value in argument to Add (truncated)`.
+`a` already fixed `T = int`. One `T` means one type for every argument.
+
+</details>

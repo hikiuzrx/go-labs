@@ -173,3 +173,53 @@ everything now.
   once the body is written, the status line and headers are already sent.
 - Prefer `server.Shutdown(ctx)` over `server.Close()` in real services — it
   lets in-flight requests finish instead of dropping them mid-response.
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Set the status too late
+
+In `helloHandler`, call `w.WriteHeader(http.StatusInternalServerError)`
+*after* writing the body.
+
+<details>
+<summary>What happens</summary>
+
+The client still gets **`200`**, and the server logs `http: superfluous
+response.WriteHeader call`. The first `Write` sends the headers (with an implicit
+`200`), and you can't take them back. Status and headers come first.
+
+</details>
+
+### 2. Restrict the method
+
+Register the route as `mux.HandleFunc("GET /hello", helloHandler)`, then POST
+to `/hello`.
+
+<details>
+<summary>What happens</summary>
+
+**`405 Method Not Allowed`**, with an `Allow: GET, HEAD` header. Since Go 1.22,
+`ServeMux` patterns can include a method (and wildcards like `/items/{id}`),
+which removed one of the main reasons people reached for a router library.
+
+</details>
+
+### 3. Drop the client timeout
+
+Remove `Timeout: 5 * time.Second` from the client, and add
+`time.Sleep(time.Hour)` to `echoHandler`.
+
+<details>
+<summary>What happens</summary>
+
+The POST **hangs for an hour**. `http.DefaultClient` and a zero-value
+`http.Client` have **no timeout at all**. One slow server can pin your
+goroutines forever, which is why the lesson always sets one.
+
+</details>

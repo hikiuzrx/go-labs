@@ -192,3 +192,50 @@ small and immutable by convention.
 | slice element (`rects[0].Scale(2)`) | yes | yes |
 | map value (`m["a"].Scale(2)`) | no | no — compile error |
 | struct literal (`Rectangle{}.Scale(2)`) | no | no — use `&Rectangle{}.Scale(2)` |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Drop the `&` on the interface assignment
+
+Change `var sc Scalable = &rect` to `var sc Scalable = rect`.
+
+<details>
+<summary>What happens</summary>
+
+`Rectangle does not implement Scalable (method Scale has pointer receiver)`.
+The method set of `Rectangle` contains only value-receiver methods. `Scale`
+belongs to `*Rectangle`.
+
+</details>
+
+### 2. Call a pointer method on a temporary
+
+Change `(&Rectangle{5, 6}).Scale(2)` to `Rectangle{5, 6}.Scale(2)`.
+
+<details>
+<summary>What happens</summary>
+
+`cannot call pointer method Scale on Rectangle`. The automatic `&` only works on
+**addressable** values, like variables and slice elements. A composite literal
+or a map element (`m["a"].Scale(2)`) isn't one.
+
+</details>
+
+### 3. Lose your `String()` method
+
+Change the last print to `fmt.Println("stringer:", rect)`, without the `&`.
+
+<details>
+<summary>What happens</summary>
+
+It prints the default `{3 4}` instead of `Rectangle{3.0 x 4.0}`. `String` is
+defined on `*Rectangle`, so a plain `Rectangle` value doesn't satisfy
+`fmt.Stringer`. This is the same method-set rule as challenge 1.
+
+</details>

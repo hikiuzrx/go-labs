@@ -291,3 +291,59 @@ simple "just read all of it" code path.
   data, and `bufio.Writer` (with `Flush`!) to batch many small writes.
 - `io.LimitReader` bounds how much you'll ever read, turning an unsafe
   `io.ReadAll` on untrusted input into a safe one.
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Forget to flush
+
+In `demoBufferedWriter`, delete the `w.Flush()` call.
+
+<details>
+<summary>What happens</summary>
+
+The file is **empty**. `bufio.Writer` holds up to 4 KB in memory and only
+writes when the buffer fills or you `Flush`. Closing the underlying `*os.File`
+doesn't flush the `bufio.Writer` sitting on top of it.
+
+</details>
+
+### 2. Ignore `n` from `Read`
+
+```go
+r := strings.NewReader("hello, gopher!")
+buf := make([]byte, 8)
+for {
+    n, err := r.Read(buf)
+    if n > 0 { fmt.Printf("%q\n", buf) } // buf, not buf[:n]
+    if err != nil { break }
+}
+```
+
+<details>
+<summary>What happens</summary>
+
+The second chunk prints **`"opher! g"`**: the last two bytes are stale data left
+over from the first read. `Read` fills *up to* `len(buf)` and tells you how many
+bytes it wrote. Always slice with `buf[:n]`.
+
+</details>
+
+### 3. Scan a very long line
+
+Feed a `bufio.Scanner` a single 70,000-character line.
+
+<details>
+<summary>What happens</summary>
+
+`Scan()` returns `false` straight away, with no lines, and `scanner.Err()` is
+**`bufio.Scanner: token too long`**. The default max token size is 64 KB.
+Raise it with `scanner.Buffer(...)`, or switch to `bufio.Reader.ReadString`.
+If you never check `Err()`, the file just looks empty.
+
+</details>

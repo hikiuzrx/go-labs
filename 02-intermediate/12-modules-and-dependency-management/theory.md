@@ -332,3 +332,55 @@ once" workflow, not for shipping a permanent fork.
   own CI, a local-path `replace` left in committed `go.mod` breaks anyone
   else's checkout (including CI) the moment that relative path doesn't
   exist on their machine.
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+Do these in a scratch directory (`mkdir /tmp/modlab && cd /tmp/modlab`).
+
+### 1. Import without requiring
+
+`go mod init modlab`, then write a `main.go` that imports
+`github.com/google/uuid` and run `go run .`.
+
+<details>
+<summary>What happens</summary>
+
+`no required module provides package github.com/google/uuid; to add it: go get
+github.com/google/uuid`. Since Go 1.16, builds never edit `go.mod` on their own.
+`go get` (or `go mod tidy`) is the explicit step that changes your dependencies.
+
+</details>
+
+### 2. Tamper with `go.sum`
+
+After it builds, change one character of a hash in `go.sum`, clear the module
+cache entry (`go clean -modcache`) and build again.
+
+<details>
+<summary>What happens</summary>
+
+The build stops with **`checksum mismatch`** and a `SECURITY ERROR` banner.
+`go.sum` pins the exact bytes of every dependency, so a changed upstream
+tag or a compromised proxy can't slip different code in under the same version.
+
+</details>
+
+### 3. Point `replace` at nothing
+
+Add `replace github.com/google/uuid => ../uuid` to `go.mod` without creating
+that directory.
+
+<details>
+<summary>What happens</summary>
+
+The build fails because the replacement directory doesn't exist. `replace` swaps
+the source wholesale. It's great for local development, and it's why a
+committed `replace` pointing at someone's laptop path breaks everyone else.
+
+</details>

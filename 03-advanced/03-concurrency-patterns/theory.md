@@ -633,3 +633,59 @@ than N doing *this specific thing* at the same time" requirement.
 | Guard a shared subscriber registry with a `Mutex` | plain maps aren't safe for concurrent read/write |
 | Pair a `select`/`time.After` timeout with real cancellation (e.g. `context.Context`) if the losing side must actually stop | a lost race alone doesn't stop the abandoned goroutine — it just stops the caller from waiting on it |
 | Match every semaphore `acquire` with exactly one `release`, via `defer` | a leaked slot permanently shrinks the effective concurrency limit |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. A semaphore with zero slots
+
+In `demoSemaphore`, set `limit = 0`.
+
+<details>
+<summary>What happens</summary>
+
+**`fatal error: all goroutines are asleep - deadlock!`**. `make(chan struct{}, 0)`
+is unbuffered, so `acquire()` can only succeed if someone is receiving at that
+moment, and nobody ever is. The channel's capacity *is* the semaphore's count.
+
+</details>
+
+### 2. Never close `results`
+
+In `demoWorkerPool`, delete `close(results)`.
+
+<details>
+<summary>What happens</summary>
+
+All jobs complete, then the program dies with a **deadlock**: `range results`
+is waiting for a close that never comes. Every `range` over a channel needs
+exactly one closer, usually a goroutine that does `wg.Wait(); close(ch)`.
+
+</details>
+
+### 3. Abandon a pipeline
+
+```go
+func gen() <-chan int {
+    out := make(chan int)
+    go func() { for i := 0; ; i++ { out <- i } }()
+    return out
+}
+
+for range 100 { ch := gen(); <-ch } // take one value, walk away
+fmt.Println(runtime.NumGoroutine())
+```
+
+<details>
+<summary>What happens</summary>
+
+It prints **`101`**. Every generator is stuck forever on its next send. That's
+a goroutine leak, and the GC will never collect a blocked goroutine. This is why
+the pipeline stages in this lesson take a `done` channel or a `context`.
+
+</details>

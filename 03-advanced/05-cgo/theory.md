@@ -758,3 +758,57 @@ int main(void) { return Add(2, 3); }   // cc main.c libadd.a  (+ platform libs)
 - Blog, *C? Go? Cgo!*: <https://go.dev/blog/cgo>
 - `runtime/cgo`: <https://pkg.go.dev/runtime/cgo>
 - Go runtime source: `src/cmd/cgo/` and `src/runtime/cgocall.go`
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Turn cgo off
+
+`CGO_ENABLED=0 go run .`
+
+<details>
+<summary>What happens</summary>
+
+`undefined: demoBasics`, `undefined: demoExport`, and so on. Files that
+`import "C"` carry an implicit build constraint, so with cgo disabled they're
+**silently excluded** and only `main.go` is left. This is also the default
+when cross-compiling, which is how cgo surprises people in CI.
+
+</details>
+
+### 2. Skip the conversion
+
+Change `C.sqrt(C.double(n*n))` to `C.sqrt(n*n)`.
+
+<details>
+<summary>What happens</summary>
+
+A compile error: `cannot use n * n (variable of type int) as _Ctype_double
+value`. `C.double` is its own type, even though it's a `float64` underneath.
+Every value that crosses the boundary has to be converted explicitly.
+
+</details>
+
+### 3. Hand C a pointer to a pointer
+
+```go
+type S struct{ P *int }
+x := 1
+s := S{&x}
+C.take(unsafe.Pointer(&s)) // any C function taking void*
+```
+
+<details>
+<summary>What happens</summary>
+
+**`panic: runtime error: argument of cgo function has Go pointer to unpinned Go
+pointer`**. C may receive Go memory, but not Go memory that *contains* Go
+pointers. The GC can move or free what those inner pointers reference, and C would never know.
+This is the rule `cgo.Handle` exists to work around.
+
+</details>

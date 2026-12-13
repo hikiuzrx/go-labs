@@ -265,3 +265,53 @@ above). `go tool` with no arguments lists everything currently installed.
   identical inputs — it says nothing about whether the program's behavior
   is correct, only that recompiling it would produce byte-identical
   results to what's already cached.
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Delete the generated file
+
+Remove `version_generated.go` and `go run .`.
+
+<details>
+<summary>What happens</summary>
+
+`undefined: generatedWithGoVersion` and `undefined: generatedAt`.
+`go build` never runs `go generate` for you. Restore it with
+`go generate ./...` and you'll see the timestamp change. Generated files are
+committed precisely so that a plain `go build` works.
+
+</details>
+
+### 2. Let `vet` catch what the compiler can't
+
+Add `fmt.Printf("%d\n", "x")` to `main`.
+
+<details>
+<summary>What happens</summary>
+
+It compiles and prints `%!d(string=x)`. But `go vet` reports
+`fmt.Printf format %d has arg "x" of wrong type string`. The compiler checks
+types; `vet` checks *likely mistakes*. `go test` runs a subset of `vet`
+automatically.
+
+</details>
+
+### 3. Build for another OS
+
+`GOOS=windows GOARCH=amd64 go build -o demo.exe .` then `file demo.exe`.
+
+<details>
+<summary>What happens</summary>
+
+You get a `PE32+ executable … for MS Windows`, built on your machine with no
+extra toolchain. That works as long as cgo is off. Add `import "C"` anywhere and
+cross-compiling suddenly needs a C cross-compiler (see
+`03-advanced/05-cgo`).
+
+</details>

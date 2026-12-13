@@ -187,3 +187,59 @@ by more than 1 across that character.
 | `s[low:high:max]` | same, capacity additionally capped at `max-low` |
 | `s[:]` | the whole slice, same backing array |
 | `copy(dst, src)` | value copy — independent backing arrays afterward |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Append through a sub-slice
+
+After `slice := s2[1:4]`, add:
+
+```go
+slice = append(slice, 777)
+fmt.Println(s2)
+```
+
+<details>
+<summary>What happens</summary>
+
+`s2`'s **last element becomes `777`**. `slice` has `len 3, cap 4`, so `append`
+had room and wrote into the shared backing array instead of allocating.
+Do the same with `safe := s2[1:3:3]` and `s2` is untouched: capacity is
+exhausted, so `append` has to copy. This is what the full slice expression is
+for.
+
+</details>
+
+### 2. Watch "delete" corrupt the original
+
+Before the delete, save `orig := sl`. Print both afterwards.
+
+<details>
+<summary>What happens</summary>
+
+`orig` is **`[1 2 4 5 5]`**. `append(sl[:i], sl[i+1:]...)` shifts elements left
+*in place*, in the same array `orig` still points at, leaving a stale copy of
+the last element behind. In Go 1.21+, `slices.Delete` does the same shift and
+zeroes the tail.
+
+</details>
+
+### 3. Mutate a string
+
+Try `str[0] = 'H'`, and print `len("café")`.
+
+<details>
+<summary>What happens</summary>
+
+`cannot assign to str[0] (neither addressable nor a map index expression)`.
+Strings are immutable, which is why the lesson converts to `[]byte`
+first. And `len("café")` is **5**, not 4, because `len` counts **bytes** and `é` is
+two bytes in UTF-8.
+
+</details>

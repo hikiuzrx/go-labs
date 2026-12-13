@@ -177,3 +177,57 @@ Type = value` (or `const name = value`, letting the type be inferred) form.
 | `string` | `""` |
 | `bool` | `false` |
 | pointer / slice / map / chan / func / interface | `nil` |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Overflow an `int8`
+
+```go
+var n int8 = 127
+n++
+fmt.Println(n)
+```
+
+Then try `var n int8 = 128`.
+
+<details>
+<summary>What happens</summary>
+
+The first prints **`-128`**. Arithmetic on a variable silently wraps around in
+two's complement, with no panic. The second doesn't compile:
+`cannot use 128 (untyped int constant) as int8 value in variable declaration (overflows)`.
+Constants are checked at compile time; runtime arithmetic isn't.
+
+</details>
+
+### 2. Mix `int` and `float64` without converting
+
+Replace `var f float64 = float64(i)` with `var f float64 = i`.
+
+<details>
+<summary>What happens</summary>
+
+`cannot use i (variable of type int) as float64 value`. Go has no implicit
+numeric conversions, not even widening ones that can't lose data. Every
+conversion is written out.
+
+</details>
+
+### 3. Redeclare with `:=`
+
+Add `t2 := 2` right after `t2 := 1`.
+
+<details>
+<summary>What happens</summary>
+
+`no new variables on left side of :=`. `:=` must introduce at least one new
+name *in the current scope*. Put the second one inside `{ }` and it compiles,
+because now it **shadows** the outer `t2`, which is a classic source of bugs.
+
+</details>

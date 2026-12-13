@@ -377,3 +377,58 @@ thinking about when you wrote the function.
 | `context.Cause(ctx)` | the specific error passed to a `CancelCauseFunc`, if any |
 | `ctx.Deadline()` | `(time.Time, bool)` — whether this context has a deadline at all |
 | `ctx.Value(key)` | the value for `key`, or `nil` if absent — checked up the parent chain |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Throw away `cancel`
+
+Write `ctx, _ := context.WithCancel(context.Background())` and run `go vet`.
+
+<details>
+<summary>What happens</summary>
+
+`the cancel function returned by context.WithCancel should be called, not
+discarded, to avoid a context leak`. Every `With*` call registers the child with
+its parent. Until `cancel` runs (or the parent ends), that child and its timer
+stay reachable. This is why `defer cancel()` goes on the very next line.
+
+</details>
+
+### 2. Pass a `nil` context
+
+Call `slowQueryCtxAware(nil, ...)`.
+
+<details>
+<summary>What happens</summary>
+
+**`panic: runtime error: invalid memory address or nil pointer dereference`**
+the moment it touches `ctx.Done()`. If you don't have a context yet, pass
+`context.TODO()`. Never pass `nil`.
+
+</details>
+
+### 3. Try to outlive your parent
+
+```go
+parent, c1 := context.WithTimeout(context.Background(), 50*time.Millisecond)
+defer c1()
+child, c2 := context.WithTimeout(parent, time.Hour)
+defer c2()
+<-child.Done()
+fmt.Println(child.Err())
+```
+
+<details>
+<summary>What happens</summary>
+
+The child is done after **50 ms** with `context deadline exceeded`, and
+`child.Deadline()` equals the parent's. A child's deadline can only get
+*shorter*. Cancellation flows down the tree, never up.
+
+</details>

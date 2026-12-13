@@ -182,3 +182,57 @@ have to dereference both sides first.
 | `new(T)` | allocates a zeroed `T`, returns `*T` |
 | `p1 == p2` | compares addresses, not pointed-to values |
 | pointer arithmetic (`p + 1`) | not legal in Go |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Remove the safety net
+
+Delete the `defer func() { ... recover() ... }()` around `*np`.
+
+<details>
+<summary>What happens</summary>
+
+The program crashes with **`panic: runtime error: invalid memory address or nil
+pointer dereference`** and a goroutine stack trace, exit status 2. The
+`recover` was the only thing turning it into a printed message.
+
+</details>
+
+### 2. Return the address of a local
+
+```go
+func newPoint() *Point {
+    p := Point{1, 2}
+    return &p
+}
+```
+
+In C this is a dangling-pointer bug. Predict, then run `go build -gcflags=-m`.
+
+<details>
+<summary>What happens</summary>
+
+It works perfectly, and the compiler reports **`moved to heap: p`**. Escape
+analysis sees that `p` outlives the function and allocates it on the
+garbage-collected heap. Returning `&local` is idiomatic Go.
+
+</details>
+
+### 3. Pointer arithmetic
+
+Try `p++` on the `p := &x` from the top of `main`.
+
+<details>
+<summary>What happens</summary>
+
+`invalid operation: p++ (non-numeric type *int)`. Go pointers can't be moved
+around memory; that's what makes them safe to garbage-collect. If you truly
+need it, there's `unsafe`, and the name is a warning.
+
+</details>

@@ -366,3 +366,54 @@ needs (write into caller-owned struct fields by name).
 | Unexported fields are visible but not settable/readable via `Interface()` | reflection respects Go's export boundary, it doesn't bypass it |
 | Cache anything derived from a `reflect.Type` (field lists, tag parses) | the same type's shape never changes between calls — this is exactly what `encoding/json`'s field cache does |
 | Prefer a type switch over `reflect` when the type set is small and known | same result, compile-time safety, no runtime panic risk, no reflection overhead |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Set through a copy
+
+```go
+reflect.ValueOf(dog{}).FieldByName("Name").SetString("x")
+```
+
+<details>
+<summary>What happens</summary>
+
+**`panic: reflect: reflect.Value.SetString using unaddressable value`**. This is
+Law 3: `ValueOf(dog{})` reflects a *copy*, so setting it would be meaningless.
+Pass `&d` and call `.Elem()`, exactly as `law3` does.
+
+</details>
+
+### 2. Read an unexported field
+
+Add `secret string` to `dog`, then call
+`reflect.ValueOf(d).FieldByName("secret").Interface()`.
+
+<details>
+<summary>What happens</summary>
+
+`walkStruct` prints it fine, but `.Interface()` panics:
+**`cannot return value obtained from unexported field or method`**. Reflection can
+*see* everything, but it won't hand you a usable value that bypasses Go's export
+rules. That's also why `encoding/json` skips lowercase fields.
+
+</details>
+
+### 3. Reflect on a pointer
+
+Call `walkStruct(&dog{Name: "rex"})`.
+
+<details>
+<summary>What happens</summary>
+
+**`panic: reflect: NumField of non-struct type *main.dog`**. A pointer's
+`Kind` is `Ptr`, not `Struct`. Real reflection code checks `Kind()` and
+unwraps with `.Elem()` before assuming anything.
+
+</details>

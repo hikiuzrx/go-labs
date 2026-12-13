@@ -237,3 +237,61 @@ func safeParse(raw string) (n int, err error) {
 | `errors.Unwrap(err)` | peel one wrap layer |
 | `errors.Join(errs...)` | bundle multiple errors into one |
 | `panic` / `recover` | unwind / catch — for bugs, not normal errors |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Compare a wrapped sentinel with `==`
+
+```go
+err := fmt.Errorf("load: %w", ErrNotFound)
+fmt.Println(err == ErrNotFound, errors.Is(err, ErrNotFound))
+```
+
+Then change `%w` to `%v`.
+
+<details>
+<summary>What happens</summary>
+
+`false true`: wrapping makes a new error value, so `==` fails, but `errors.Is`
+walks the chain. With `%v`, `errors.Is` is `false` too. `%v` only copies the
+*message*, so the chain is cut and callers can no longer identify the cause.
+
+</details>
+
+### 2. Give `errors.As` the wrong target
+
+Pass `var ve ValidationError` (a value, not a pointer) as
+`errors.As(err, &ve)`.
+
+<details>
+<summary>What happens</summary>
+
+`go vet` catches it: *second argument to errors.As must be a non-nil pointer to
+either a type that implements error…*. If you run it anyway, it panics:
+**`errors: *target must be interface or implement error`**. `Error()` has a
+pointer receiver, so only `*ValidationError` is an error, and the target must
+be `**ValidationError` (`var ve *ValidationError; errors.As(err, &ve)`).
+
+</details>
+
+### 3. Swallow an error
+
+```go
+n, _ := strconv.Atoi("forty-two")
+fmt.Println(n * 2)
+```
+
+<details>
+<summary>What happens</summary>
+
+It prints **`0`**, with no crash and no warning. A discarded error leaves you with
+the zero value, which looks perfectly valid. This is the bug `if err != nil`
+exists to prevent.
+
+</details>

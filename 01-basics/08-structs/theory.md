@@ -207,3 +207,53 @@ and where they attach is enough for now.
 | Mutate through a pointer | `pa := &p; pa.X = 5` | needed for changes to stick across a call |
 | Field/method promotion | embed a type with no field name | composition, not inheritance |
 | Equality | `p1 == p2` | only if every field is comparable |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Make `Point` incomparable
+
+Add a field `Tags []string` to `Point`, then try `p == p2` and
+`map[Point]string{}`.
+
+<details>
+<summary>What happens</summary>
+
+Two errors:
+`invalid operation: p == p2 (struct containing []string cannot be compared)`
+and `invalid map key type Point`. A struct is comparable only if **every** field
+is, and slices aren't. Adding one field can break code anywhere the type is
+compared or used as a key.
+
+</details>
+
+### 2. Leave out a positional field
+
+Change `{5, 6}` in `points` to `{5}`.
+
+<details>
+<summary>What happens</summary>
+
+`too few values in struct literal of type Point`. Positional literals must
+list every field, in order, which is why keyed literals (`Point{X: 5}`) are
+preferred for anything outside the package: adding a field never breaks them.
+
+</details>
+
+### 3. Mutate through `range`
+
+The lesson already shows `pt.X = 100` inside `for _, pt := range points` doing
+nothing. Change it to `for i := range points { pt := &points[i]; pt.X = 100 }`.
+
+<details>
+<summary>What happens</summary>
+
+Now it sticks. The `range` value is a **copy** of each element. Taking the
+address of `points[i]` gives you the real element in the backing array.
+
+</details>

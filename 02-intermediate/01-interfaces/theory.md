@@ -274,3 +274,58 @@ shape (`itab` → its embedded `_type`, or `_type` → a freshly looked-up
 | `v, ok := v.(T)` | never panics — zero value + `false` on mismatch |
 | typed nil in an interface | `(NonNilType, nil data) != nil` — always return bare `nil`, not a typed nil pointer |
 | narrow interfaces | depend on the smallest method set that does the job (`io.Reader`-style) |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Call a method on the typed nil
+
+In `demoTypedNil`, take the result of `doWork(false)` and call `.Error()` on it.
+
+<details>
+<summary>What happens</summary>
+
+`err != nil` is `true`, so the "error" branch runs, and then `Error()`
+dereferences a nil `*MyError` and panics with **`invalid memory address or nil
+pointer dereference`**. The interface holds `(type=*MyError, data=nil)`, which
+counts as non-nil, but there is nothing behind the pointer.
+
+</details>
+
+### 2. Assert the wrong type
+
+```go
+var x any = "hi"
+n := x.(int)
+```
+
+<details>
+<summary>What happens</summary>
+
+**`panic: interface conversion: interface {} is string, not int`**. A
+single-value type assertion panics on mismatch. The two-value form
+`n, ok := x.(int)` never panics, it just gives you `ok == false`.
+
+</details>
+
+### 3. Compare two interfaces holding slices
+
+```go
+var a, b any = []int{1}, []int{1}
+fmt.Println(a == b)
+```
+
+<details>
+<summary>What happens</summary>
+
+It **compiles**, then panics: **`runtime error: comparing uncomparable type
+[]int`**. Interfaces are always comparable to the compiler. Whether the
+*dynamic* types are comparable is only discovered at run time. Watch out for this
+with `any`-keyed maps too.
+
+</details>

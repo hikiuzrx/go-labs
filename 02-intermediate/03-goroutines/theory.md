@@ -301,3 +301,59 @@ OS threads.
 ### Further reading
 
 Sarvesh Sharma, ["Understanding the Go Scheduler: The GMP Model Explained"](https://medium.com/@sharmasarvesh826/understanding-the-go-scheduler-the-gmp-model-explained-dee532c15c5f) — the article this chapter's diagrams and explanations were adapted from.
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Make both calls concurrent
+
+Change `lazyCounter("world")` to `go lazyCounter("world")`.
+
+<details>
+<summary>What happens</summary>
+
+It **prints nothing** and exits immediately. When `main` returns, the program
+ends, and running goroutines are killed without being waited for. Something has
+to block `main`; `sync.WaitGroup` is the usual tool.
+
+</details>
+
+### 2. Remove the sleep
+
+Delete the `time.Sleep` in `lazyCounter`.
+
+<details>
+<summary>What happens</summary>
+
+You'll usually see five `world`s and few or no `hello`s, and it varies between
+runs. Without the sleep, `main`'s loop finishes before the scheduler gets the
+other goroutine going. Goroutine interleaving is never guaranteed. Don't write code
+that depends on it.
+
+</details>
+
+### 3. Start 100,000 of them
+
+```go
+var wg sync.WaitGroup
+for range 100_000 {
+    wg.Add(1)
+    go func() { defer wg.Done(); time.Sleep(time.Second) }()
+}
+fmt.Println(runtime.NumGoroutine())
+wg.Wait()
+```
+
+<details>
+<summary>What happens</summary>
+
+It finishes in about **one second**, not 100,000 seconds, and uses a few hundred
+MB at most. Each goroutine starts with a ~2 KB stack and sleeping ones don't
+occupy an OS thread. Try the same with 100,000 OS threads in another language.
+
+</details>

@@ -219,3 +219,52 @@ build it.
 | Disable a case | set the channel variable to `nil` | stop watching a source once it's done |
 | Tie-breaking | uniformly random among ready cases | don't rely on case order |
 | Fan-in | merge N inputs into 1 output via select-in-a-loop | combine multiple producers |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. The empty select
+
+Put `select {}` at the end of `main`.
+
+<details>
+<summary>What happens</summary>
+
+**`fatal error: all goroutines are asleep - deadlock!`** with
+`goroutine 1 [select (no cases)]`. A `select` with no cases blocks forever.
+In a real server (with other goroutines alive), it's an idiom for "park `main`".
+
+</details>
+
+### 2. Forget to disable a closed case
+
+In `fanIn`, delete the `a = nil` and `b = nil` lines (keep the `continue`s).
+
+<details>
+<summary>What happens</summary>
+
+The program **hangs with a CPU core at 100%**. A closed channel is *always* ready,
+so `select` keeps picking it, and the loop condition `a != nil || b != nil` can
+never become false. The `nil` channel trick exists for exactly this.
+
+</details>
+
+### 3. Let the work win the race
+
+In `timeoutExample`, change the worker's sleep to `10 * time.Millisecond`.
+Then set it back and make the timeout `500 * time.Millisecond`.
+
+<details>
+<summary>What happens</summary>
+
+Both print `got result: work done`. Note what happens in the original
+version, where the timeout wins: the worker goroutine is **still blocked forever**
+on `result <- ...`, because nobody will ever receive. That's a goroutine leak.
+Making `result` buffered (`make(chan string, 1)`) lets the late sender finish.
+
+</details>

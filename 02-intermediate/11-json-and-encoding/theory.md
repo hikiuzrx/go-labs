@@ -196,3 +196,54 @@ if errors.As(err, &syntaxErr) {
   representation.
 - JSON errors are typed (`*json.SyntaxError`, `*json.UnmarshalTypeError`)
   and inspectable with `errors.As`, not just opaque strings.
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Unexport a field
+
+Rename `Name` to `name` in `Person` (keep the tag).
+
+<details>
+<summary>What happens</summary>
+
+`"name"` silently **disappears** from the output, and unmarshaling never fills it.
+`encoding/json` uses reflection, and reflection can't touch unexported fields.
+`go vet` warns: `struct field name has json tag but is not exported`.
+
+</details>
+
+### 2. Assume numbers are `int`
+
+```go
+var m map[string]any
+json.Unmarshal([]byte(`{"age":30}`), &m)
+age := m["age"].(int)
+```
+
+<details>
+<summary>What happens</summary>
+
+**`panic: interface conversion: interface {} is float64, not int`**. Decoding
+into `any` turns every JSON number into `float64`. Use a struct,
+`.(float64)`, or `Decoder.UseNumber()`.
+
+</details>
+
+### 3. Typo a key
+
+Unmarshal `{"nmae":"ann"}` into a `Person`.
+
+<details>
+<summary>What happens</summary>
+
+There's **no error**: `Name` is just empty. Unknown keys are ignored by default.
+To reject them, decode with `json.NewDecoder(r)` and call
+`dec.DisallowUnknownFields()`. Then you get `json: unknown field "nmae"`.
+
+</details>

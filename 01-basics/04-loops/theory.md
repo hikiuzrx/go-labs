@@ -96,3 +96,52 @@ see this pattern used in `02-intermediate/05-select-statement`.
 | `for cond { }` | `while (cond) { }` |
 | `for { }` | `while (true) { }` |
 | `break` / `continue` | exit loop / skip to next iteration |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Explain the zero
+
+Before touching anything: the first loop in `main.go` prints `0`. Why?
+
+<details>
+<summary>What happens</summary>
+
+There are two reasons, and either one alone would do it. `sum` starts at `0`, and
+`0 * anything` is `0`. And `i` starts at `0`, so the first iteration multiplies by
+zero anyway. To compute 9! you'd need `product := 1` and `i := 1`. A bug like this
+compiles cleanly, runs, and returns a plausible-looking number.
+
+</details>
+
+### 2. Make an infinite loop
+
+Change the last loop to `for { sum++ }`.
+
+<details>
+<summary>What happens</summary>
+
+The program never exits (stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>). `for` with
+no condition is `while (true)`. In real code, a loop like this always contains
+a `break`, a `return`, or a channel receive that eventually ends it.
+
+</details>
+
+### 3. Break out of a nested loop
+
+Write two nested `for` loops and try to leave **both** from the inner one when
+`i*j == 6`.
+
+<details>
+<summary>What happens</summary>
+
+A bare `break` only leaves the inner loop, so the outer one keeps going. Label
+the outer loop (`outer: for ...`) and use `break outer`. Labels are how Go
+avoids needing `goto` or flag variables for this.
+
+</details>

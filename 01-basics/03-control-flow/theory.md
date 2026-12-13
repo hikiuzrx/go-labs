@@ -108,3 +108,50 @@ sits.
 | `switch init; v { }` | same init-statement pattern as `if` |
 | `switch { case cond: }` | expression-less switch — reads like if/else if chain |
 | `fallthrough` | explicit opt-in to fall into the next case |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Use `j` after the `if`
+
+Add `fmt.Println(j)` after the `if j := i * 2; ...` block.
+
+<details>
+<summary>What happens</summary>
+
+`undefined: j`. A variable declared in an `if`'s short statement lives only
+inside that `if`/`else` chain, which is exactly why the pattern exists.
+
+</details>
+
+### 2. Add `fallthrough`
+
+Put `fallthrough` as the last line of the `case "darwin":` branch and run it on
+macOS (on Linux, add it to `case "linux":` instead).
+
+<details>
+<summary>What happens</summary>
+
+It prints **`macOS.`** *and* **`Linux.`**. `fallthrough` jumps into the next
+case's body **without checking its condition**. Go's cases don't fall through
+by default (unlike C), so you have to ask for it explicitly, and it is almost
+never what you want.
+
+</details>
+
+### 3. Use a number as a condition
+
+Change `if i > 5 {` to `if i {`.
+
+<details>
+<summary>What happens</summary>
+
+`non-boolean condition in if statement`. There is no "truthy" in Go: `0`,
+`""` and `nil` are not `false`. Conditions must be of type `bool`.
+
+</details>

@@ -258,3 +258,51 @@ Run them with:
 go run main.go            # -> Add(3, 4) = 7 / Multiply(3, 4) = 12
 go run ./importstyles      # -> sidefx: init() ran before main() / CircleArea(2) = 12.56636
 ```
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Call an unexported function
+
+In `main.go`, call `mathutils.multiplyCore(3, 4)`.
+
+<details>
+<summary>What happens</summary>
+
+`name multiplyCore not exported by package mathutils`. A lowercase first letter
+means package-private. That one rule is Go's entire visibility system.
+
+</details>
+
+### 2. Create an import cycle
+
+Make `mathutils` import `pkgdemo/importstyles/shapes`, and make `shapes` import
+`pkgdemo/mathutils` (a `var _ = shapes.CircleArea` line is enough to use it).
+
+<details>
+<summary>What happens</summary>
+
+`import cycle not allowed`, and Go prints the whole chain. Package imports must
+form a DAG. The fix is usually to move the shared piece into a third package that
+both import.
+
+</details>
+
+### 3. Drop the blank identifier
+
+In `importstyles/main.go`, change `_ "pkgdemo/importstyles/sidefx"` to a plain
+import.
+
+<details>
+<summary>What happens</summary>
+
+`"pkgdemo/importstyles/sidefx" imported and not used`. Nothing in the file
+references `sidefx`, so the only legal way to import it purely for its `init()`
+is the blank `_`.
+
+</details>

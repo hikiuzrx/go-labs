@@ -403,3 +403,61 @@ in the child never even fires.
 | idiomatic recover | at a boundary (goroutine entry, request handler): convert panic into a returned `error` |
 | recover scope | per-goroutine — one goroutine's recover cannot catch another goroutine's panic |
 | unrecovered goroutine panic | kills the **entire process**, immediately, no matter what other goroutines are doing |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Exit past your defers
+
+```go
+defer fmt.Println("cleanup")
+os.Exit(1)
+```
+
+<details>
+<summary>What happens</summary>
+
+`cleanup` **never prints**. `os.Exit` ends the process immediately, without
+unwinding the stack, so no deferred calls run. The same goes for `log.Fatal`,
+which calls `os.Exit(1)`. Don't use them in code that holds locks, temp files or
+buffered output.
+
+</details>
+
+### 2. Panic with `nil`
+
+```go
+defer func() {
+    r := recover()
+    fmt.Printf("%T: %v\n", r, r)
+}()
+panic(nil)
+```
+
+<details>
+<summary>What happens</summary>
+
+It prints **`*runtime.PanicNilError: runtime error: panic called with nil
+argument`**. Before Go 1.21, `recover()` returned `nil` here, which made a real
+panic indistinguishable from "no panic". Now the runtime substitutes a real error.
+
+</details>
+
+### 3. Recover in the wrong goroutine
+
+Put a `defer func() { recover() }()` at the top of `main`, then
+`go func() { panic("boom") }()` and sleep briefly.
+
+<details>
+<summary>What happens</summary>
+
+The whole program **crashes** with `panic: boom`. The recover in `main`
+doesn't help, because `recover` only works for panics in its *own* goroutine. Every
+goroutine that might panic needs its own deferred recover.
+
+</details>

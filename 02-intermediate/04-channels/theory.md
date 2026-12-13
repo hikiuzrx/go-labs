@@ -329,3 +329,62 @@ overlaps in a way that produces a race.
 | `hchan` | the runtime struct backing every channel: a mutex, a ring buffer, and two wait queues (`sendq`, `recvq`) |
 | blocked on a channel | goroutine is parked (`gopark`) off any OS thread, not spinning — woken via `goready` |
 | share memory by communicating | pass ownership of data through a channel instead of guarding shared state with a lock |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Send with nobody listening
+
+```go
+ch := make(chan int)
+ch <- 1
+```
+
+<details>
+<summary>What happens</summary>
+
+**`fatal error: all goroutines are asleep - deadlock!`**. An unbuffered send
+waits for a receiver, and the runtime notices that no goroutine could ever
+provide one. It only detects this when *every* goroutine is stuck. In a server
+with other goroutines running, the send just hangs forever.
+
+</details>
+
+### 2. Overfill the buffer
+
+In `bufferedExample`, add a fourth `ch <- 4` before draining.
+
+<details>
+<summary>What happens</summary>
+
+Deadlock again. A buffered channel only delays blocking until it's full. It's a
+bounded queue, not an unlimited one.
+
+</details>
+
+### 3. Use a closed channel
+
+```go
+ch := make(chan int, 1)
+close(ch)
+v, ok := <-ch
+fmt.Println(v, ok)
+ch <- 1
+```
+
+Then try `close(ch)` twice.
+
+<details>
+<summary>What happens</summary>
+
+Receiving from a closed channel works forever and returns `0 false`. But
+sending **panics** (`send on closed channel`), and so does closing twice
+(`close of closed channel`). The rule follows from this: only the *sender*
+closes, and only once.
+
+</details>

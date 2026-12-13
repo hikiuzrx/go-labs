@@ -386,3 +386,66 @@ attempt.
 | wake a goroutine when a custom condition becomes true | `sync.Cond` |
 | run setup code exactly once, however many callers there are | `sync.Once` |
 | broadcast "stop" to an unknown, growing set of goroutines | a closed channel (`context.Context.Done()`) — see `01-context-package` |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Lock twice
+
+```go
+var mu sync.Mutex
+mu.Lock()
+mu.Lock()
+```
+
+<details>
+<summary>What happens</summary>
+
+**`fatal error: all goroutines are asleep - deadlock!`**, stuck in
+`sync.Mutex.Lock`. Go's mutexes are **not re-entrant**: the goroutine that holds
+the lock blocks on itself. If a locked method calls another locked method,
+split out an unlocked helper.
+
+</details>
+
+### 2. Copy a mutex
+
+```go
+type Counter struct { mu sync.Mutex; n int }
+func (c Counter) Inc() { c.mu.Lock(); c.n++; c.mu.Unlock() }
+```
+
+Run `go vet`.
+
+<details>
+<summary>What happens</summary>
+
+`Inc passes lock by value: Counter contains sync.Mutex`. The value receiver
+copies the whole struct, lock included, so every call locks its *own private
+copy*, which protects nothing (and `n` never changes anyway). Use a pointer
+receiver.
+
+</details>
+
+### 3. One `Done` too many
+
+```go
+var wg sync.WaitGroup
+wg.Add(1)
+wg.Done()
+wg.Done()
+```
+
+<details>
+<summary>What happens</summary>
+
+**`panic: sync: negative WaitGroup counter`**. The mirror-image bug, calling
+`wg.Add(1)` *inside* the goroutine, doesn't panic. It quietly lets `Wait()`
+return before the goroutines have even started. Call `Add` before `go`.
+
+</details>

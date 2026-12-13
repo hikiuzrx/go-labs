@@ -245,3 +245,54 @@ an internal detail genuinely needs its own test.
   things `go test` actually runs and verifies.
 - The standard library is enough for most projects; reach for `testify` or
   `go-cmp` only when they genuinely improve test readability.
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Break `Add`
+
+In `calculator/calculator.go`, change `Add` to `return a - b` and run
+`go test ./...`.
+
+<details>
+<summary>What happens</summary>
+
+`TestAddSingleCase`, three subtests of `TestAdd` (each by name, e.g.
+`TestAdd/negative_numbers`) and `ExampleAdd` all fail. But **`TestAdd/zero`
+passes**, because `0 - 0 == 0 + 0`. A test case that can't tell the bug apart
+from the correct behaviour is worth nothing. Choose inputs that make wrong
+answers visible.
+
+</details>
+
+### 2. Lie in an example
+
+Change `// Output: 5` under `ExampleAdd` to `// Output: 6`.
+
+<details>
+<summary>What happens</summary>
+
+`--- FAIL: ExampleAdd` with `got: 5` / `want: 6`. Examples are real tests
+that run with the rest of the suite. Delete the `// Output:` line and the
+example still *compiles* but no longer runs, so it can't fail.
+
+</details>
+
+### 3. Run just one subtest
+
+`go test ./calculator -run 'TestAdd/mixed' -v`
+
+<details>
+<summary>What happens</summary>
+
+Only `TestAdd/mixed_signs` runs. `-run` is a regex matched per level,
+separated by `/`, and spaces in subtest names become `_`. This is why
+table-driven tests use `t.Run(tt.name, ...)`: every row becomes individually
+runnable.
+
+</details>

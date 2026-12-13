@@ -87,3 +87,52 @@ the full breakdown of `go run` vs `go build` vs `go install`.
 | `func main()` | the program's entry point — called automatically at startup |
 | `fmt.Println(...)` | prints arguments space-separated with a trailing newline |
 | `go run main.go` | compile to a temp binary, run it, discard it |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Leave an import unused
+
+Keep `import "fmt"` but delete the `fmt.Println` line.
+
+<details>
+<summary>What happens</summary>
+
+It won't compile: `"fmt" imported and not used`. Go treats an unused import as
+a compile **error**, not a warning, so dead dependencies can't pile up in a file.
+
+</details>
+
+### 2. Rename `main` to `Main`
+
+<details>
+<summary>What happens</summary>
+
+The link step fails: `function main is undeclared in the main package`. The
+entry point has to be exactly `func main()` in `package main`. Go is
+case-sensitive, and capitalising a name changes what it means (it makes it
+exported).
+
+</details>
+
+### 3. Move the opening brace to its own line
+
+```go
+func main()
+{
+```
+
+<details>
+<summary>What happens</summary>
+
+`syntax error: unexpected semicolon or newline before {`. The lexer inserts a
+semicolon automatically after `)` at the end of a line, so the function
+declaration ends there and the `{` is left dangling. Go's brace style isn't a
+convention, it's grammar.
+
+</details>

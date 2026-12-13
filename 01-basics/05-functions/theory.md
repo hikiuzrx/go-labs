@@ -138,3 +138,52 @@ and `02-intermediate/10-file-io`.
 | Function literal | `func() { ... }` | assignable to a variable |
 | Immediately-invoked literal | `func() { ... }()` | defines and calls in one step |
 | `defer` | `defer f()` | runs at enclosing-function return; args evaluated now, call runs later; LIFO order |
+
+
+---
+
+## 🧨 Break it
+
+Predict what will happen, *then* make the change and run it. Undo each change
+before trying the next one.
+
+### 1. Divide by zero
+
+Change the call to `q, r := div(20, 0)`. Then, separately, add
+`fmt.Println(20 / 0)` to `main`.
+
+<details>
+<summary>What happens</summary>
+
+The call compiles, then dies with **`panic: runtime error: integer divide by
+zero`**. Inside `div`, `b` is just a variable. But `20 / 0` written with constants
+doesn't compile at all (`invalid operation: division by zero`). The compiler catches what it can prove;
+everything else is a runtime panic.
+
+</details>
+
+### 2. Ignore a return value
+
+Write `q := div(20, 5)`.
+
+<details>
+<summary>What happens</summary>
+
+`assignment mismatch: 1 variable but div returns 2 values`. You must
+receive every result, or explicitly discard one with `_`:
+`q, _ := div(20, 5)`.
+
+</details>
+
+### 3. Stack the defers
+
+Add `defer fmt.Println("second defer")` right after `defer defered()`.
+
+<details>
+<summary>What happens</summary>
+
+`second defer` prints **first**, then `this function is defered`, and both
+come after everything else in `main`. Defers run LIFO (last in, first out)
+when the function returns.
+
+</details>
