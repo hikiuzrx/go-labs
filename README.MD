@@ -8,181 +8,229 @@
 </p>
 
 <p align="center">
-  <a href="https://go-labs-site.vercel.app"><img src="https://img.shields.io/badge/read_it_online-go--labs--site.vercel.app-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Read it online"></a>
-  <img src="https://img.shields.io/badge/lessons-30-5DC9E2?style=for-the-badge" alt="30 lessons">
-  <img src="https://img.shields.io/badge/flashcards-191-CE3262?style=for-the-badge" alt="191 flashcards">
-  <img src="https://img.shields.io/badge/go-1.24%2B-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go 1.24+">
+  <a href="https://go-labs-site.vercel.app"><img src="https://img.shields.io/badge/▶_open_the_course-go--labs--site.vercel.app-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Open the course"></a>
 </p>
 
 <p align="center">
-  <b><a href="https://go-labs-site.vercel.app">Open the course</a></b> ·
-  <a href="#the-roadmap">Roadmap</a> ·
-  <a href="#how-this-repo-is-organized">Run it locally</a> ·
-  <a href="https://github.com/hikiuzrx/GoLabs-website">Website source</a>
+  <a href="https://github.com/hikiuzrx/go-labs/actions/workflows/lessons.yml"><img src="https://github.com/hikiuzrx/go-labs/actions/workflows/lessons.yml/badge.svg" alt="every lesson compiles and runs"></a>
+  <img src="https://img.shields.io/badge/lessons-30-5DC9E2" alt="30 lessons">
+  <img src="https://img.shields.io/badge/flashcards-191-CE3262" alt="191 flashcards">
+  <img src="https://img.shields.io/badge/break--it_challenges-90-F59E0B" alt="90 break-it challenges">
+  <img src="https://img.shields.io/badge/go-1.24%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.24+">
+</p>
+
+<p align="center">
+  <i>"Don't communicate by sharing memory; share memory by communicating."</i><br>
+  <sub>Go Proverb</sub>
 </p>
 
 ---
 
-**go-labs** is a hands-on course in how Go actually works — from first
-principles up through the standard library, concurrency, tooling, and the
-runtime. It's a lab, not a tutorial: every topic is its own runnable Go
-program with inline commentary, paired with a `theory.md` that explains the
-*mechanics* underneath — value vs. reference semantics, how a slice header
-works, why maps panic on concurrent writes, how the scheduler steals work.
+## 🧠 Think you know Go?
 
-> [!TIP]
-> **Read it on the web: [go-labs-site.vercel.app](https://go-labs-site.vercel.app)** — each lesson's theory
-> sits beside its code, which you can **edit and run in the page** (no Go install
-> needed). Flashcards with spaced repetition and a GitHub-style activity streak
-> help it stick; sign in with GitHub to keep your progress across devices.
-
-Each lesson is meant to be read top to bottom like a story, then run, then
-poked at and broken on purpose.
-
-## How this repo is organized
-
-Numbered top-level folders represent stages of the roadmap, in the order
-they're meant to be worked through. Within a stage, numbered subfolders are
-individual lessons — each one a self-contained `package main` with a
-`main.go` you can run directly:
-
-```
-NN-stage-name/
-└── NN-lesson-name/
-    ├── main.go              # the lesson itself — runnable, heavily commented
-    ├── theory.md            # the deep-dive: what's happening underneath
-    └── cards.md             # flashcards — each "## " heading is a question
+```go
+a := []int{1, 2, 3, 4}
+b := a[:2]
+b = append(b, 99)
+fmt.Println(a)
 ```
 
-Every lesson is designed to be run, not just read:
+What does this print? Decide before you open it.
 
-```bash
-cd 01-basics/06-arrays-and-slices
-go run main.go
-```
+<details>
+<summary><b>Reveal</b></summary>
 
-Lessons that outgrow a single file get their own `go.mod` and split into
-sub-packages (see `10-packages-and-imports/` for an example of a lesson that
-is itself a small multi-package module, used to demonstrate imports,
-visibility, and `init()` ordering).
+<br>
 
-## Status
+**`[1 2 99 4]`**. `b` shares `a`'s backing array and still has spare capacity,
+so `append` doesn't allocate. It writes straight over `a[2]`.
 
-| Stage | Progress |
-|---|---|
-| **01 — Basics** | ✅ 11 / 11 lessons |
-| **02 — Intermediate** | ✅ 14 / 14 lessons (13 runnable, `modules-and-dependency-management` is theory-only) |
-| **03 — Advanced** | 🟡 5 / 11 lessons — `context-package`, `sync-primitives`, `concurrency-patterns`, `reflection`, `cgo` |
-| **04 — Projects** | ⏳ scaffolded — the roadmap below is the table of contents |
+If that surprised you, this course is for you. It's
+[lesson 06: arrays and slices](./01-basics/06-arrays-and-slices), where slice
+headers, capacity growth and aliasing get taken apart properly.
 
-Every finished lesson has a `theory.md` deep-dive and a `cards.md` deck — 191
-flashcards in total — and is published on [the website](https://go-labs-site.vercel.app).
+</details>
 
-## The roadmap
+---
 
-Four stages, each stacked with topics: **Basics** (syntax and mechanics),
-**Intermediate** (the language features and stdlib you need to build
-anything real), **Advanced** (concurrency and the deepest under-the-hood
-write-ups in the repo), and **Projects** (capstones that force it all
-together).
+**go-labs** is a hands-on course in **how Go actually works**: not just the
+syntax, but the machinery underneath. How a slice header works, why maps panic on
+concurrent writes, how the scheduler runs a million goroutines on a handful of
+threads, what an interface value really is in memory.
 
-### 01 — Basics ✅ done
+It's a lab, not a tutorial. Every lesson is a program you run, then a deep-dive
+you read, then something you **break on purpose**.
 
-The foundation: syntax, types, and the semantics that make Go's design
-decisions click. This stage covers hello-world through packages, and is
-where the value-vs-reference distinction (arrays/structs copy, slices/maps
-share) gets hammered on repeatedly because it underlies almost every bug a
-newcomer to Go hits later.
+<!--
+  Demo GIF: record the site (open a lesson → edit the code → Run → flip a
+  flashcard), save it as .github/assets/demo.gif, then uncomment this block.
 
-| # | Lesson | Deep-dive |
+<p align="center">
+  <a href="https://go-labs-site.vercel.app">
+    <img src="./.github/assets/demo.gif" alt="Editing and running a lesson on go-labs-site" width="100%">
+  </a>
+</p>
+-->
+
+## ✨ What's inside
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>📖 Deep-dives, not summaries</h3>
+      Every lesson has a <code>theory.md</code> that explains the <i>mechanics</i>:
+      bucket hashing in maps, the two-word interface layout, work-stealing,
+      happens-before. Each section is tied to code you can run.
+    </td>
+    <td width="50%" valign="top">
+      <h3>▶️ Run it in the browser</h3>
+      On <a href="https://go-labs-site.vercel.app">the website</a> the theory sits
+      beside the code, and you can <b>edit and run it in the page</b>. No Go install
+      needed.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🧨 Break it on purpose</h3>
+      Every lesson ends with challenges: <i>predict, change one line, run</i>.
+      Deadlocks, typed nils, leaked goroutines, all caused on purpose, with
+      the explanation behind a spoiler.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🃏 Flashcards and streaks</h3>
+      191 spaced-repetition cards and a GitHub-style activity streak. Sign in with
+      GitHub to keep your progress across devices.
+    </td>
+  </tr>
+</table>
+
+## 🗺️ The path
+
+Four stages, meant to be worked through in order. Click a stage to see its lessons.
+
+| Stage | | Progress |
 |---|---|---|
-| 01 | [hello-world](./01-basics/01-hello-world) | |
-| 02 | [variables-and-types](./01-basics/02-variables-and-types) | |
-| 03 | [control-flow](./01-basics/03-control-flow) | |
-| 04 | [loops](./01-basics/04-loops) | |
-| 05 | [functions](./01-basics/05-functions) — multiple returns | |
-| 06 | [arrays-and-slices](./01-basics/06-arrays-and-slices) — headers, capacity growth, aliasing | |
-| 07 | [maps](./01-basics/07-maps) | [HOW_MAPS_WORK.md](./01-basics/07-maps/HOW_MAPS_WORK.md) — bucket hashing, tophash, growth/evacuation internals |
-| 08 | [structs](./01-basics/08-structs) — value semantics, embedding | [NOTES.md](./01-basics/08-structs/NOTES.md) |
-| 09 | [pointers](./01-basics/09-pointers) | |
-| 10 | [packages-and-imports](./01-basics/10-packages-and-imports) — its own module with `mathutils/`, `importstyles/shapes`, `importstyles/sidefx` sub-packages | [NOTES.md](./01-basics/10-packages-and-imports/NOTES.md) — import path resolution, export rules, `init()` ordering |
-| 11 | [methods](./01-basics/11-methods) — value vs. pointer receivers, method sets, addressability, interface satisfaction | |
+| **01 · Basics**: syntax and the semantics behind it | `███████████` | ✅ 11 / 11 |
+| **02 · Intermediate**: interfaces, errors, concurrency, the stdlib | `██████████████` | ✅ 14 / 14 |
+| **03 · Advanced**: context, sync, patterns, reflection, cgo, runtime | `█████░░░░░░` | 🛠️ 5 / 11 |
+| **04 · Projects**: capstones that put it all together | `░░░░` | 🔜 coming next |
 
-### 02 — Intermediate ✅ done
+<details>
+<summary><b>01 · Basics</b>: value vs. reference semantics, the root of most newcomer bugs</summary>
 
-Where Go stops looking like "C with garbage collection" and starts looking
-like Go, plus the standard-library and testing ground you need under you
-before anything concurrent makes sense. Fourteen topics, 13 runnable:
+<br>
 
-| # | Lesson | What it covers | Deep-dive |
-|---|---|---|---|
-| 01 | [interfaces](./02-intermediate/01-interfaces) ✅ | Implicit satisfaction — no `implements` keyword, just matching method sets — and the two-word `(type descriptor, data pointer)` runtime representation. | |
-| 02 | [error-handling](./02-intermediate/02-error-handling) ✅ | Errors are ordinary values implementing `Error() string`, not exceptions — checked with `if err != nil`, not `try/catch`. | [`theory.md`](./02-intermediate/02-error-handling/theory.md) |
-| 03 | [goroutines](./02-intermediate/03-goroutines) ✅ | Launching goroutines with `go f()`, and how the Go runtime schedules them without OS-thread-per-goroutine cost. | [`theory.md`](./02-intermediate/03-goroutines/theory.md) |
-| 04 | [channels](./02-intermediate/04-channels) ✅ | Unbuffered channels as a synchronous rendezvous and buffered channels as a bounded queue — Go's mechanism for goroutines to talk instead of sharing memory. | [`theory.md`](./02-intermediate/04-channels/theory.md) |
-| 05 | [select-statement](./02-intermediate/05-select-statement) ✅ | Waiting on multiple channel operations at once; the `default` case for non-blocking attempts. | |
-| 06 | [defer-panic-recover](./02-intermediate/06-defer-panic-recover) ✅ | `defer` stacks LIFO with arguments evaluated at defer-time; `panic` unwinds through deferred calls; `recover` only works called directly inside a deferred function. | [`theory.md`](./02-intermediate/06-defer-panic-recover/theory.md) |
-| 07 | [closures](./02-intermediate/07-closures) ✅ | Functions capturing variables from their enclosing scope by reference, not by value. | [`theory.md`](./02-intermediate/07-closures/theory.md) |
-| 08 | [generics](./02-intermediate/08-generics) ✅ | Type parameters and constraints (`[T any]`, `[T constraints.Ordered]`), writing one generic container/algorithm instead of N copies. | [`theory.md`](./02-intermediate/08-generics/theory.md) |
-| 09 | [testing](./02-intermediate/09-testing) ✅ | `func TestXxx(t *testing.T)`, table-driven tests, and a `calculator` sub-package written specifically to be tested. | [`theory.md`](./02-intermediate/09-testing/theory.md) |
-| 10 | [file-io](./02-intermediate/10-file-io) ✅ | `io.Reader`/`io.Writer` as the two interfaces nearly everything else in `stdlib` composes around; reading/writing files with `os`. | [`theory.md`](./02-intermediate/10-file-io/theory.md) |
-| 11 | [json-and-encoding](./02-intermediate/11-json-and-encoding) ✅ | Marshaling/unmarshaling structs to/from JSON, struct tags, streaming with `json.Encoder`/`Decoder` over the same Reader/Writer model. | [`theory.md`](./02-intermediate/11-json-and-encoding/theory.md) |
-| 12 | [modules-and-dependency-management](./02-intermediate/12-modules-and-dependency-management) 📖 | From `GOPATH` to modules, `go.mod`/`go.sum`, and how versions get resolved. Theory-only — no runnable demo. | [`theory.md`](./02-intermediate/12-modules-and-dependency-management/theory.md) |
-| 13 | [go-toolchain](./02-intermediate/13-go-toolchain) ✅ | `go build`/`run`/`install`, cross-compiling with `GOOS`/`GOARCH`, `go vet`, and the rest of the single `go` binary's subcommands. | [`theory.md`](./02-intermediate/13-go-toolchain/theory.md) |
-| 14 | [net-http-basics](./02-intermediate/14-net-http-basics) ✅ | A minimal HTTP server and client using `net`/`net/http` — handlers, `ServeMux` routing, middleware as function wrapping, and a client that always sets a timeout and closes `resp.Body`. | [`theory.md`](./02-intermediate/14-net-http-basics/theory.md) — `http.Handler` as a one-method interface, and how middleware is just `func(Handler) Handler` composition, no framework required |
+| # | Lesson | Highlights |
+|---|---|---|
+| 01 | [hello-world](./01-basics/01-hello-world) | packages, `main`, compiled not interpreted |
+| 02 | [variables-and-types](./01-basics/02-variables-and-types) | zero values, sized ints, no implicit conversions |
+| 03 | [control-flow](./01-basics/03-control-flow) | `if` with init statements, `switch` without fallthrough |
+| 04 | [loops](./01-basics/04-loops) | one keyword, every loop shape |
+| 05 | [functions](./01-basics/05-functions) | multiple returns, `defer` |
+| 06 | [arrays-and-slices](./01-basics/06-arrays-and-slices) | headers, capacity growth, aliasing |
+| 07 | [maps](./01-basics/07-maps) | + [HOW_MAPS_WORK.md](./01-basics/07-maps/HOW_MAPS_WORK.md): buckets, tophash, evacuation |
+| 08 | [structs](./01-basics/08-structs) | value semantics, embedding, comparability |
+| 09 | [pointers](./01-basics/09-pointers) | escape analysis, no pointer arithmetic |
+| 10 | [packages-and-imports](./01-basics/10-packages-and-imports) | its own module: export rules, `init()` order |
+| 11 | [methods](./01-basics/11-methods) | value vs. pointer receivers, method sets |
 
-### 03 — Advanced 🟡 underway
+</details>
 
-Deeper concurrency primitives, reflection, and the lowest-level "how the
-runtime actually does this" topics — the deepest under-the-hood write-ups in
-the repo live here. Five of eleven topics built so far:
+<details>
+<summary><b>02 · Intermediate</b>: where Go starts looking like Go</summary>
 
-| # | Lesson | What it covers | Deep-dive |
-|---|---|---|---|
-| 01 | [context-package](./03-advanced/01-context-package) ✅ | `context.Context` for cancellation, deadlines, and request-scoped values across API boundaries — and how closing one channel cancels an entire parent/child tree. | [`theory.md`](./03-advanced/01-context-package/theory.md) |
-| 02 | [sync-primitives](./03-advanced/02-sync-primitives) ✅ | `sync.Mutex`/`RWMutex` for shared-state protection, `sync.WaitGroup` for fan-out/fan-in, `sync.Once` for one-time init. | [`theory.md`](./03-advanced/02-sync-primitives/theory.md) |
-| 03 | [concurrency-patterns](./03-advanced/03-concurrency-patterns) ✅ | Worker pools, fan-in/fan-out, pipelines, and a semaphore-bounded pipeline stage. | [`theory.md`](./03-advanced/03-concurrency-patterns/theory.md) |
-| 04 | [reflection](./03-advanced/04-reflection) ✅ | `reflect.Type`/`reflect.Value`, settability, and what `encoding/json`-style libraries pay for inspecting structs at runtime — built around Rob Pike's ["Laws of Reflection"](https://go.dev/blog/laws-of-reflection). | [`theory.md`](./03-advanced/04-reflection/theory.md) |
-| 05 | [cgo](./03-advanced/05-cgo) ✅ | Calling C from Go and Go from C: the toolchain, how bindings are generated, callbacks with `cgo.Handle`, and keeping cgo contained in big projects. | [`theory.md`](./03-advanced/05-cgo/theory.md) |
-| 06 | [profiling-and-benchmarks](./03-advanced/06-profiling-and-benchmarks) | `func BenchmarkXxx(b *testing.B)`, `pprof`, reading `ns/op`/`allocs/op`, and avoiding compiler-optimized-away benchmarks. |
-| 07 | [build-tags](./03-advanced/07-build-tags) | `//go:build` constraints for platform- or environment-specific files. |
-| 08 | [embedding](./03-advanced/08-embedding) | Struct and interface embedding as Go's alternative to inheritance — promoted fields/methods and the ambiguity rules. |
-| 09 | [custom-http-server](./03-advanced/09-custom-http-server) | Building routing, middleware, and graceful shutdown on top of `net/http` without a framework. |
-| 10 | [go-memory-model](./03-advanced/10-go-memory-model) | The happens-before guarantees Go actually promises across goroutines, and why `-race` catches violations of them. |
-| 11 | [escape-analysis-and-gc](./03-advanced/11-escape-analysis-and-gc) | Why a value ends up on the heap vs. the stack, and how the garbage collector reclaims what escapes. |
+<br>
 
-### 04 — Projects *(scaffolded, not yet built)*
+| # | Lesson | Highlights |
+|---|---|---|
+| 01 | [interfaces](./02-intermediate/01-interfaces) | implicit satisfaction, `(type, data)` pairs, typed nil |
+| 02 | [error-handling](./02-intermediate/02-error-handling) | errors as values, `%w`, `errors.Is` / `As` / `Join` |
+| 03 | [goroutines](./02-intermediate/03-goroutines) | + [diagrams](./02-intermediate/03-goroutines/diagrams.md): the G-M-P scheduler |
+| 04 | [channels](./02-intermediate/04-channels) | unbuffered rendezvous vs. bounded queue |
+| 05 | [select-statement](./02-intermediate/05-select-statement) | timeouts, nil-channel trick, fan-in |
+| 06 | [defer-panic-recover](./02-intermediate/06-defer-panic-recover) | LIFO, unwinding, recover at boundaries |
+| 07 | [closures](./02-intermediate/07-closures) | capture by reference, the loop-variable gotcha |
+| 08 | [generics](./02-intermediate/08-generics) | type parameters, constraints, `~` |
+| 09 | [testing](./02-intermediate/09-testing) | table-driven tests, benchmarks, examples |
+| 10 | [file-io](./02-intermediate/10-file-io) | `io.Reader` / `io.Writer` and everything built on them |
+| 11 | [json-and-encoding](./02-intermediate/11-json-and-encoding) | struct tags, streaming, custom marshalers |
+| 12 | [modules-and-dependency-management](./02-intermediate/12-modules-and-dependency-management) | `go.mod`, `go.sum`, MVS (theory only) |
+| 13 | [go-toolchain](./02-intermediate/13-go-toolchain) | build, vet, generate, cross-compile |
+| 14 | [net-http-basics](./02-intermediate/14-net-http-basics) | handlers, middleware, timeouts, graceful shutdown |
 
-Capstones that force everything above into one codebase. Four projects:
+</details>
+
+<details>
+<summary><b>03 · Advanced</b>: the deepest under-the-hood write-ups 🛠️</summary>
+
+<br>
+
+| # | Lesson | Highlights |
+|---|---|---|
+| 01 | [context-package](./03-advanced/01-context-package) | cancellation trees, deadlines, values |
+| 02 | [sync-primitives](./03-advanced/02-sync-primitives) | `Mutex`, `WaitGroup`, `Cond`, `Once`, `sync.Map` |
+| 03 | [concurrency-patterns](./03-advanced/03-concurrency-patterns) | worker pools, pipelines, pub/sub, semaphores |
+| 04 | [reflection](./03-advanced/04-reflection) | Pike's three laws, settability |
+| 05 | [cgo](./03-advanced/05-cgo) | calling C from Go and back, `cgo.Handle` |
+| 06 | profiling-and-benchmarks | 🔜 |
+| 07 | build-tags | 🔜 |
+| 08 | embedding | 🔜 |
+| 09 | custom-http-server | 🔜 |
+| 10 | go-memory-model | 🔜 |
+| 11 | escape-analysis-and-gc | 🔜 |
+
+</details>
+
+<details>
+<summary><b>04 · Projects</b>: capstones 🔜</summary>
+
+<br>
 
 | # | Project | What it'll cover |
 |---|---|---|
-| 01 | [cli-tool](./04-projects/01-cli-tool) | `flag` parsing, file-backed persistence (`encoding/json` + `os`), table-driven tests over the whole command surface. |
-| 02 | [rest-api](./04-projects/02-rest-api) | `net/http` routing, request-scoped `context`, structured error responses, integration tests against a real listener. |
-| 03 | [concurrent-web-scraper](./04-projects/03-concurrent-web-scraper) | Goroutines + buffered channels as a bounded job queue, `context` for graceful shutdown, `-race`-clean under load. |
-| 04 | [generic-data-structures](./04-projects/04-generic-data-structures) | Type-parameterized containers (stack, queue, tree) built on the generics chapter, with table-driven tests over every instantiation. |
+| 01 | cli-tool | `flag` parsing, JSON persistence, tests over the whole command surface |
+| 02 | rest-api | routing, request-scoped `context`, structured errors, integration tests |
+| 03 | concurrent-web-scraper | bounded job queue, graceful shutdown, `-race`-clean under load |
+| 04 | generic-data-structures | type-parameterized stack, queue and tree |
 
-## Beyond this roadmap
+</details>
 
-[`nextsteps.md`](./nextsteps.md) is the continuation past this repo: web
-frameworks, database drivers, gRPC/GraphQL, observability, cloud-native
-tooling, and the canonical books and resources worth reading alongside or
-after working through the stages above. Treat it as the reading list for
-"what to specialize in once the fundamentals stop being the bottleneck."
+## ⚡ Run it locally
 
-## Requirements
+```bash
+git clone https://github.com/hikiuzrx/go-labs && cd go-labs
+cd 01-basics/06-arrays-and-slices && go run main.go
+```
 
-- Go 1.24+ (see individual `go.mod` files for the exact version a lesson
-  was written against)
-- No external dependencies for the language-fundamentals stages — the point
-  is to build intuition against the standard library first
+Every lesson folder looks the same:
+
+```
+NN-lesson-name/
+├── main.go      # the lesson: runnable, heavily commented
+├── theory.md    # the deep-dive, ending in 🧨 Break it challenges
+└── cards.md     # flashcards: each "## " heading is a question
+```
+
+Lessons that grow beyond one file get their own `go.mod`; run those with
+`go run .`. To check every lesson the way CI does, run `./scripts/check-lessons.sh`.
+
+Requires **Go 1.24+** and no third-party dependencies: the point is to build
+intuition against the standard library first.
+
+## 🚀 Beyond this course
+
+[`nextsteps.md`](./nextsteps.md) is the reading list for once the fundamentals stop
+being the bottleneck: web frameworks, databases, gRPC, observability,
+cloud-native tooling, and the books worth reading alongside.
 
 ## Credits
 
 The go-labs gopher is adapted from the Go gopher, designed by
 [Renée French](https://go.dev/blog/gopher) and licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Website source: [GoLabs-website](https://github.com/hikiuzrx/GoLabs-website).
 
 <p align="center">
-  <a href="https://go-labs-site.vercel.app"><b>Are you ready to become a gopher?</b> → go-labs-site.vercel.app</a>
+  <br>
+  <a href="https://go-labs-site.vercel.app"><b>Are you ready to become a gopher? →</b></a>
 </p>
