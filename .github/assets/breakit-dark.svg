@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 446" width="1280" height="446" role="img" aria-label="Break it on purpose: 90 challenges, e.g. an unbuffered send that deadlocks">
+  <defs>
+    <linearGradient id="go" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5DC9E2"/>
+      <stop offset="0.45" stop-color="#00ADD8"/>
+      <stop offset="1" stop-color="#CE3262"/>
+    </linearGradient>
+    <clipPath id="r"><rect width="1280" height="446" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="1280" height="446" fill="#0b1220"/>
+    <rect y="440" width="1280" height="6" fill="url(#go)"/>
+    <rect x="0.5" y="0.5" width="1279" height="445" rx="24" fill="none" stroke="#1f2937"/>
+    <text x="80" y="88" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" fill="#fbbf24" xml:space="preserve">// break it</text>
+    <text x="76" y="152" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="56" font-weight="700" letter-spacing="-2" fill="#f4f4f5" xml:space="preserve">Break it on purpose.</text>
+    <text x="80" y="196" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" fill="#a1a1aa" xml:space="preserve">Every lesson ends with challenges: predict, change one line, run.</text>
+    <rect x="80" y="236" width="500" height="170" rx="14" fill="#111a2e" stroke="#1f2937"/>
+    <text x="104" y="270" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#71717a" xml:space="preserve">main.go</text>
+    <text x="104" y="314" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" xml:space="preserve"><tspan fill="#f4f4f5">ch</tspan><tspan fill="#a1a1aa"> := </tspan><tspan fill="#5DC9E2">make</tspan><tspan fill="#a1a1aa">(</tspan><tspan fill="#5DC9E2">chan int</tspan><tspan fill="#a1a1aa">)</tspan></text>
+    <text x="104" y="352" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" xml:space="preserve"><tspan fill="#f4f4f5">ch</tspan><tspan fill="#a1a1aa"> &lt;- </tspan><tspan fill="#F59E0B">1</tspan></text>
+    <text x="240" y="352" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" fill="#71717a" xml:space="preserve">// nobody listening</text>
+    <text x="630" y="336" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="40" font-weight="700" text-anchor="middle" fill="url(#go)" xml:space="preserve">→</text>
+    <rect x="680" y="236" width="520" height="170" rx="14" fill="#111a2e" stroke="#1f2937"/>
+    <text x="704" y="270" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#71717a" xml:space="preserve">terminal</text>
+    <text x="704" y="306" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" xml:space="preserve"><tspan fill="#5DC9E2">$ </tspan><tspan fill="#f4f4f5">go run main.go</tspan></text>
+    <text x="704" y="340" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" fill="#f87171" xml:space="preserve">fatal error: all goroutines are</text>
+    <text x="704" y="366" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" fill="#f87171" xml:space="preserve">asleep - deadlock!</text>
+    <text x="704" y="392" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#71717a" xml:space="preserve">goroutine 1 [chan send]:</text>
+    <text x="1200" y="88" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" text-anchor="end" fill="#fbbf24" xml:space="preserve">90 challenges</text>
+  </g>
+</svg>

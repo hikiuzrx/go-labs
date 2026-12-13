@@ -26,16 +26,12 @@
 
 ---
 
-## 🧠 Think you know Go?
-
-```go
-a := []int{1, 2, 3, 4}
-b := a[:2]
-b = append(b, 99)
-fmt.Println(a)
-```
-
-What does this print? Decide before you open it.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/puzzle-dark.svg">
+    <img src="./.github/assets/puzzle-light.svg" alt="What does this print? a := []int{1, 2, 3, 4}; b := a[:2]; b = append(b, 99); fmt.Println(a)" width="100%">
+  </picture>
+</p>
 
 <details>
 <summary><b>Reveal</b></summary>
@@ -72,48 +68,23 @@ you read, then something you **break on purpose**.
 </p>
 -->
 
-## ✨ What's inside
+<p align="center">
+  <a href="https://go-labs-site.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/features-dark.svg">
+    <img src="./.github/assets/features-light.svg" alt="What's inside: deep-dives, run in the browser, break-it challenges, flashcards and streaks" width="100%">
+  </picture>
+  </a>
+</p>
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>📖 Deep-dives, not summaries</h3>
-      Every lesson has a <code>theory.md</code> that explains the <i>mechanics</i>:
-      bucket hashing in maps, the two-word interface layout, work-stealing,
-      happens-before. Each section is tied to code you can run.
-    </td>
-    <td width="50%" valign="top">
-      <h3>▶️ Run it in the browser</h3>
-      On <a href="https://go-labs-site.vercel.app">the website</a> the theory sits
-      beside the code, and you can <b>edit and run it in the page</b>. No Go install
-      needed.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>🧨 Break it on purpose</h3>
-      Every lesson ends with challenges: <i>predict, change one line, run</i>.
-      Deadlocks, typed nils, leaked goroutines, all caused on purpose, with
-      the explanation behind a spoiler.
-    </td>
-    <td width="50%" valign="top">
-      <h3>🃏 Flashcards and streaks</h3>
-      191 spaced-repetition cards and a GitHub-style activity streak. Sign in with
-      GitHub to keep your progress across devices.
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/path-dark.svg">
+    <img src="./.github/assets/path-light.svg" alt="The path: Basics 11/11, Intermediate 14/14, Advanced 5/11, Projects coming next" width="100%">
+  </picture>
+</p>
 
-## 🗺️ The path
-
-Four stages, meant to be worked through in order. Click a stage to see its lessons.
-
-| Stage | | Progress |
-|---|---|---|
-| **01 · Basics**: syntax and the semantics behind it | `███████████` | ✅ 11 / 11 |
-| **02 · Intermediate**: interfaces, errors, concurrency, the stdlib | `██████████████` | ✅ 14 / 14 |
-| **03 · Advanced**: context, sync, patterns, reflection, cgo, runtime | `█████░░░░░░` | 🛠️ 5 / 11 |
-| **04 · Projects**: capstones that put it all together | `░░░░` | 🔜 coming next |
+<p align="center"><sub>Click a stage to see its lessons.</sub></p>
 
 <details>
 <summary><b>01 · Basics</b>: value vs. reference semantics, the root of most newcomer bugs</summary>
@@ -195,6 +166,20 @@ Four stages, meant to be worked through in order. Click a stage to see its lesso
 
 </details>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/breakit-dark.svg">
+    <img src="./.github/assets/breakit-light.svg" alt="Break it on purpose: 90 challenges, predict, change one line, run" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/terminal-dark.svg">
+    <img src="./.github/assets/terminal-light.svg" alt="Run it locally: clone, go run a lesson, run the lesson checker" width="100%">
+  </picture>
+</p>
+
 ## ⚡ Run it locally
 
 ```bash
@@ -231,6 +216,10 @@ The go-labs gopher is adapted from the Go gopher, designed by
 Website source: [GoLabs-website](https://github.com/hikiuzrx/GoLabs-website).
 
 <p align="center">
-  <br>
-  <a href="https://go-labs-site.vercel.app"><b>Are you ready to become a gopher? →</b></a>
+  <a href="https://go-labs-site.vercel.app">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/cta-dark.svg">
+    <img src="./.github/assets/cta-light.svg" alt="Are you ready to become a gopher? Open the course" width="100%">
+  </picture>
+  </a>
 </p>

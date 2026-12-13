@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 436" width="1280" height="436" role="img" aria-label="The path: Basics 11/11, Intermediate 14/14, Advanced 5/11, Projects coming next">
+  <defs>
+    <linearGradient id="go" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5DC9E2"/>
+      <stop offset="0.45" stop-color="#00ADD8"/>
+      <stop offset="1" stop-color="#CE3262"/>
+    </linearGradient>
+    <clipPath id="r"><rect width="1280" height="436" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="1280" height="436" fill="#0b1220"/>
+    <rect y="430" width="1280" height="6" fill="url(#go)"/>
+    <rect x="0.5" y="0.5" width="1279" height="435" rx="24" fill="none" stroke="#1f2937"/>
+    <text x="80" y="88" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" fill="#a1a1aa" xml:space="preserve">// the path</text>
+    <text x="76" y="146" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-2" fill="#f4f4f5" xml:space="preserve">From syntax to the runtime.</text>
+    <rect x="200" y="230" width="587" height="4" fill="url(#go)"/>
+    <line x1="787" y1="232" x2="1080" y2="232" stroke="#71717a" stroke-width="3" stroke-dasharray="8 10"/>
+    <circle cx="200" cy="232" r="24" fill="url(#go)"/>
+    <text x="200" y="241" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#0b1220" xml:space="preserve">✓</text>
+    <text x="200" y="296" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" text-anchor="middle" fill="#71717a" xml:space="preserve">01</text>
+    <text x="200" y="332" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#f4f4f5" xml:space="preserve">Basics</text>
+    <rect x="100" y="352" width="200" height="8" rx="4" fill="#1f2937"/>
+    <rect x="100" y="352" width="200" height="8" rx="4" fill="url(#go)"/>
+    <text x="200" y="392" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" text-anchor="middle" fill="#a1a1aa" xml:space="preserve">11 / 11 lessons</text>
+    <circle cx="493" cy="232" r="24" fill="url(#go)"/>
+    <text x="493" y="241" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#0b1220" xml:space="preserve">✓</text>
+    <text x="493" y="296" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" text-anchor="middle" fill="#71717a" xml:space="preserve">02</text>
+    <text x="493" y="332" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#f4f4f5" xml:space="preserve">Intermediate</text>
+    <rect x="393" y="352" width="200" height="8" rx="4" fill="#1f2937"/>
+    <rect x="393" y="352" width="200" height="8" rx="4" fill="url(#go)"/>
+    <text x="493" y="392" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" text-anchor="middle" fill="#a1a1aa" xml:space="preserve">14 / 14 lessons</text>
+    <circle cx="787" cy="232" r="24" fill="#0b1220" stroke="#00ADD8" stroke-width="4"/>
+    <circle cx="787" cy="232" r="9" fill="#00ADD8"><animate attributeName="r" values="7;11;7" dur="1.6s" repeatCount="indefinite"/></circle>
+    <text x="787" y="296" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" text-anchor="middle" fill="#71717a" xml:space="preserve">03</text>
+    <text x="787" y="332" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#f4f4f5" xml:space="preserve">Advanced</text>
+    <rect x="687" y="352" width="200" height="8" rx="4" fill="#1f2937"/>
+    <rect x="687" y="352" width="90" height="8" rx="4" fill="url(#go)"/>
+    <text x="787" y="392" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" text-anchor="middle" fill="#a1a1aa" xml:space="preserve">5 / 11 lessons</text>
+    <circle cx="1080" cy="232" r="24" fill="#0b1220" stroke="#71717a" stroke-width="3" stroke-dasharray="6 6"/>
+    <text x="1080" y="296" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" text-anchor="middle" fill="#71717a" xml:space="preserve">04</text>
+    <text x="1080" y="332" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#f4f4f5" xml:space="preserve">Projects</text>
+    <rect x="980" y="352" width="200" height="8" rx="4" fill="#1f2937"/>
+    <text x="1080" y="392" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" text-anchor="middle" fill="#71717a" xml:space="preserve">coming next</text>
+  </g>
+</svg>

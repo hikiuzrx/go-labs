@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 530" width="1280" height="530" role="img" aria-label="What's inside: deep-dives, run in the browser, break-it challenges, flashcards">
+  <defs>
+    <linearGradient id="go" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5DC9E2"/>
+      <stop offset="0.45" stop-color="#00ADD8"/>
+      <stop offset="1" stop-color="#CE3262"/>
+    </linearGradient>
+    <clipPath id="r"><rect width="1280" height="530" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#r)">
+    <rect width="1280" height="530" fill="#fafafa"/>
+    <rect y="524" width="1280" height="6" fill="url(#go)"/>
+    <rect x="0.5" y="0.5" width="1279" height="529" rx="24" fill="none" stroke="#e4e4e7"/>
+    <text x="80" y="88" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" fill="#52525b" xml:space="preserve">// what's inside</text>
+    <text x="76" y="146" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="48" font-weight="700" letter-spacing="-2" fill="#18181b" xml:space="preserve">Four ways to make it stick.</text>
+    <rect x="80" y="186" width="550" height="140" rx="14" fill="#ffffff" stroke="#e4e4e7"/>
+    <circle cx="132" cy="238" r="26" fill="none" stroke="url(#go)" stroke-width="2.5"/>
+    <text x="132" y="247" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" font-weight="700" text-anchor="middle" fill="#0284a8" xml:space="preserve">§</text>
+    <text x="180" y="244" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#18181b" xml:space="preserve">Deep-dives, not summaries</text>
+    <text x="180" y="278" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#52525b" xml:space="preserve">theory.md explains the machinery:</text>
+    <text x="180" y="304" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#52525b" xml:space="preserve">map buckets, interfaces, the scheduler.</text>
+    <rect x="650" y="186" width="550" height="140" rx="14" fill="#ffffff" stroke="#e4e4e7"/>
+    <circle cx="702" cy="238" r="26" fill="none" stroke="url(#go)" stroke-width="2.5"/>
+    <text x="702" y="247" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" font-weight="700" text-anchor="middle" fill="#0284a8" xml:space="preserve">▶</text>
+    <text x="750" y="244" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#18181b" xml:space="preserve">Run it in the browser</text>
+    <text x="750" y="278" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#52525b" xml:space="preserve">Edit any lesson and run it on the site.</text>
+    <text x="750" y="304" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#52525b" xml:space="preserve">No Go install needed.</text>
+    <rect x="80" y="346" width="550" height="140" rx="14" fill="#ffffff" stroke="#e4e4e7"/>
+    <circle cx="132" cy="398" r="26" fill="none" stroke="url(#go)" stroke-width="2.5"/>
+    <text x="132" y="407" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" font-weight="700" text-anchor="middle" fill="#0284a8" xml:space="preserve">✗</text>
+    <text x="180" y="404" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#18181b" xml:space="preserve">Break it on purpose</text>
+    <text x="180" y="438" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#52525b" xml:space="preserve">90 predict → break → run challenges:</text>
+    <text x="180" y="464" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#52525b" xml:space="preserve">deadlocks, typed nils, leaks.</text>
+    <rect x="650" y="346" width="550" height="140" rx="14" fill="#ffffff" stroke="#e4e4e7"/>
+    <circle cx="702" cy="398" r="26" fill="none" stroke="url(#go)" stroke-width="2.5"/>
+    <text x="702" y="407" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" font-weight="700" text-anchor="middle" fill="#0284a8" xml:space="preserve">◆</text>
+    <text x="750" y="404" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#18181b" xml:space="preserve">Flashcards &amp; streaks</text>
+    <text x="750" y="438" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#52525b" xml:space="preserve">191 spaced-repetition cards and a</text>
+    <text x="750" y="464" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#52525b" xml:space="preserve">GitHub-style streak to make it stick.</text>
+  </g>
+</svg>
