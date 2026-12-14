@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://github.com/hikiuzrx/go-labs/actions/workflows/lessons.yml"><img src="https://github.com/hikiuzrx/go-labs/actions/workflows/lessons.yml/badge.svg" alt="every lesson compiles and runs"></a>
   <img src="https://img.shields.io/badge/lessons-30-5DC9E2" alt="30 lessons">
-  <img src="https://img.shields.io/badge/flashcards-191-CE3262" alt="191 flashcards">
+  <img src="https://img.shields.io/badge/flashcards-209-CE3262" alt="209 flashcards">
   <img src="https://img.shields.io/badge/break--it_challenges-90-F59E0B" alt="90 break-it challenges">
   <img src="https://img.shields.io/badge/go-1.24%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.24+">
 </p>
@@ -95,9 +95,9 @@ you read, then something you **break on purpose**.
 |---|---|---|
 | 01 | [hello-world](./01-basics/01-hello-world) | packages, `main`, compiled not interpreted |
 | 02 | [variables-and-types](./01-basics/02-variables-and-types) | zero values, sized ints, no implicit conversions |
-| 03 | [control-flow](./01-basics/03-control-flow) | `if` with init statements, `switch` without fallthrough |
-| 04 | [loops](./01-basics/04-loops) | one keyword, every loop shape |
-| 05 | [functions](./01-basics/05-functions) | multiple returns, `defer` |
+| 03 | [control-flow](./01-basics/03-control-flow) | type switches, `goto` rules, what a `switch` compiles to (lookup/jump tables, binary search) |
+| 04 | [loops](./01-basics/04-loops) | range semantics, Go 1.22 loop variables, **iterators** (`iter.Seq`), bounds-check elimination |
+| 05 | [functions](./01-basics/05-functions) | register ABI, growable stacks, inlining budget, open-coded `defer` |
 | 06 | [arrays-and-slices](./01-basics/06-arrays-and-slices) | headers, capacity growth, aliasing |
 | 07 | [maps](./01-basics/07-maps) | + [HOW_MAPS_WORK.md](./01-basics/07-maps/HOW_MAPS_WORK.md): buckets, tophash, evacuation |
 | 08 | [structs](./01-basics/08-structs) | value semantics, embedding, comparability |
@@ -120,7 +120,7 @@ you read, then something you **break on purpose**.
 | 04 | [channels](./02-intermediate/04-channels) | unbuffered rendezvous vs. bounded queue |
 | 05 | [select-statement](./02-intermediate/05-select-statement) | timeouts, nil-channel trick, fan-in |
 | 06 | [defer-panic-recover](./02-intermediate/06-defer-panic-recover) | LIFO, unwinding, recover at boundaries |
-| 07 | [closures](./02-intermediate/07-closures) | capture by reference, the loop-variable gotcha |
+| 07 | [closures](./02-intermediate/07-closures) | closure memory layout, by-value vs. by-ref capture, when closures allocate |
 | 08 | [generics](./02-intermediate/08-generics) | type parameters, constraints, `~` |
 | 09 | [testing](./02-intermediate/09-testing) | table-driven tests, benchmarks, examples |
 | 10 | [file-io](./02-intermediate/10-file-io) | `io.Reader` / `io.Writer` and everything built on them |

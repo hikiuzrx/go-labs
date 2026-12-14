@@ -35,7 +35,7 @@
     <circle cx="702" cy="398" r="26" fill="none" stroke="url(#go)" stroke-width="2.5"/>
     <text x="702" y="407" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" font-weight="700" text-anchor="middle" fill="#0284a8" xml:space="preserve">◆</text>
     <text x="750" y="404" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#18181b" xml:space="preserve">Flashcards &amp; streaks</text>
-    <text x="750" y="438" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#52525b" xml:space="preserve">191 spaced-repetition cards and a</text>
+    <text x="750" y="438" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#52525b" xml:space="preserve">209 spaced-repetition cards and a</text>
     <text x="750" y="464" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="19" fill="#52525b" xml:space="preserve">GitHub-style streak to make it stick.</text>
   </g>
 </svg>

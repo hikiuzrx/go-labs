@@ -129,7 +129,7 @@ def features(t):
         ("§", "Deep-dives, not summaries", ["theory.md explains the machinery:", "map buckets, interfaces, the scheduler."]),
         ("▶", "Run it in the browser", ["Edit any lesson and run it on the site.", "No Go install needed."]),
         ("✗", "Break it on purpose", ["90 predict → break → run challenges:", "deadlocks, typed nils, leaks."]),
-        ("◆", "Flashcards & streaks", ["191 spaced-repetition cards and a", "GitHub-style streak to make it stick."]),
+        ("◆", "Flashcards & streaks", ["209 spaced-repetition cards and a", "GitHub-style streak to make it stick."]),
     ]
     body = [kicker("what's inside", t), title("Four ways to make it stick.", t, size=48, y=146)]
     for i, (glyph, head, lines) in enumerate(tiles):
