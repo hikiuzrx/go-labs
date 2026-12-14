@@ -19,6 +19,7 @@
   <img src="https://img.shields.io/badge/go-1.24%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.24+">
   <a href="#-license"><img src="https://img.shields.io/badge/code-MIT-22c55e" alt="Code: MIT"></a>
   <a href="#-license"><img src="https://img.shields.io/badge/lessons-CC_BY--NC--SA_4.0-EF9421" alt="Lessons: CC BY-NC-SA 4.0"></a>
+  <a href="#-use-go-labs-in-claude-code"><img src="https://img.shields.io/badge/Claude_Code-skill-D97757?logo=claude&logoColor=white" alt="Claude Code skill"></a>
 </p>
 
 <p align="center">
@@ -203,6 +204,31 @@ Lessons that grow beyond one file get their own `go.mod`; run those with
 
 Requires **Go 1.24+** and no third-party dependencies: the point is to build
 intuition against the standard library first.
+
+## <img src="./.github/assets/claude.svg" width="24" height="24" alt=""> Use go-labs in Claude Code
+
+go-labs also ships as a **[Claude Code](https://docs.claude.com/en/docs/claude-code/overview) skill**.
+Whenever you write, review or optimize Go, Claude gets this course's verified
+mechanics: runtime internals (slices, Swiss-table maps, interfaces, closures,
+defer, stacks, escape analysis, GC, scheduler), concurrency patterns, a
+measure-first performance workflow, package guidance (net/http, chi, gRPC, pgx,
+sqlc, slog, cobra, errgroup…) and all 90 verified gotchas.
+
+```bash
+curl -fsSL https://go-labs-site.vercel.app/go-labs-skill.zip -o /tmp/go-labs-skill.zip \
+  && mkdir -p ~/.claude/skills \
+  && unzip -o /tmp/go-labs-skill.zip -d ~/.claude/skills
+```
+
+Or, from a clone of this repo, link it so it stays up to date:
+
+```bash
+ln -s "$PWD/skills/go-labs" ~/.claude/skills/go-labs
+```
+
+Restart Claude Code and it uses the skill automatically on Go work. The
+source is in [`skills/go-labs`](./skills/go-labs); more at
+[go-labs-site.vercel.app/skill](https://go-labs-site.vercel.app/skill).
 
 ## 🚀 Beyond this course
 
