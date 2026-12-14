@@ -17,6 +17,8 @@
   <img src="https://img.shields.io/badge/flashcards-209-CE3262" alt="209 flashcards">
   <img src="https://img.shields.io/badge/break--it_challenges-90-F59E0B" alt="90 break-it challenges">
   <img src="https://img.shields.io/badge/go-1.24%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.24+">
+  <a href="#-license"><img src="https://img.shields.io/badge/code-MIT-22c55e" alt="Code: MIT"></a>
+  <a href="#-license"><img src="https://img.shields.io/badge/lessons-CC_BY--NC--SA_4.0-EF9421" alt="Lessons: CC BY-NC-SA 4.0"></a>
 </p>
 
 <p align="center">
@@ -208,12 +210,30 @@ intuition against the standard library first.
 being the bottleneck: web frameworks, databases, gRPC, observability,
 cloud-native tooling, and the books worth reading alongside.
 
+## 🤝 Contributing
+
+Found a mistake, or have an idea for a lesson or a challenge? Read
+[CONTRIBUTING.md](./CONTRIBUTING.md) and open an issue or a pull request.
+For website features, use the **Feedback** button on
+[the site](https://go-labs-site.vercel.app) or start a
+[discussion](https://github.com/hikiuzrx/go-labs/discussions).
+
+## 📜 License
+
+go-labs is dual-licensed:
+
+| What | License | In short |
+|---|---|---|
+| **Code**: `*.go`, `*.c`, `*.h`, scripts | [MIT](./LICENSE) | Use it anywhere, including commercially. Keep the copyright notice. |
+| **Lessons**: `theory.md`, `cards.md`, docs, artwork | [CC BY-NC-SA 4.0](./LICENSE-CONTENT) | Share and adapt it with credit, non-commercially, under the same license. |
+
+© 2026 Gueracha Ramzi Wassim. Contributions are accepted under the [CLA](./CLA.md).
+
 ## Credits
 
 The go-labs gopher is adapted from the Go gopher, designed by
 [Renée French](https://go.dev/blog/gopher) and licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-Website source: [GoLabs-website](https://github.com/hikiuzrx/GoLabs-website).
 
 <p align="center">
   <a href="https://go-labs-site.vercel.app">
