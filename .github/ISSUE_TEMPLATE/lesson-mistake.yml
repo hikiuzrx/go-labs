@@ -1,0 +1,30 @@
+name: 🐛 Lesson mistake
+description: Something in a lesson is wrong, unclear or doesn't run
+labels: [lesson-bug]
+body:
+  - type: input
+    id: lesson
+    attributes:
+      label: Lesson
+      placeholder: 01-basics/06-arrays-and-slices
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where is the problem?
+      options: [theory.md, main.go, cards.md (flashcards), Break it challenge, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong?
+      description: Quote the sentence or code, and say what you expected instead.
+    validations:
+      required: true
+  - type: input
+    id: go
+    attributes:
+      label: Go version (if it's about running code)
+      placeholder: output of `go version`

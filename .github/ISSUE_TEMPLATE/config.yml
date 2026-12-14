@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Questions and website ideas
+    url: https://github.com/hikiuzrx/go-labs/discussions
+    about: Ask a question about Go or a lesson, or suggest a feature for the website.
+  - name: 🌐 Open the course
+    url: https://go-labs-site.vercel.app
+    about: Read the lessons and run the code in your browser.

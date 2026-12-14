@@ -1,0 +1,22 @@
+name: 💡 Lesson or challenge idea
+description: Suggest a new lesson, deep-dive section, challenge or flashcards
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should go-labs cover?
+      description: The topic, and what "under the hood" part makes it interesting.
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where would it fit?
+      placeholder: e.g. a new section in 02-intermediate/04-channels, or a new 03-advanced lesson
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to write this myself (I've read CONTRIBUTING.md)
