@@ -77,13 +77,198 @@ or anything meant to run until externally told to stop.
 
 ## 5. `break` and `continue`
 
-Though not shown explicitly in this lesson's `main.go`, both are standard
-`for`-loop control statements you'll use constantly from here on: `break`
+Both are standard `for`-loop control statements you'll use constantly from
+here on (`main.go` demonstrates them in `labeledLoops`): `break`
 exits the innermost loop immediately, `continue` skips straight to the next
 iteration's post-clause/condition check without running the rest of the
 current iteration's body. A labeled loop (`outer: for { ... break outer }`)
 lets `break`/`continue` target an outer loop from inside a nested one — you'll
 see this pattern used in `02-intermediate/05-select-statement`.
+
+## 6. `range` evaluates its expression once
+
+The expression after `range` is evaluated **a single time, before the first
+iteration**, and that has consequences that surprise people:
+
+```go
+arr := [3]int{1, 2, 3}
+for i, v := range arr {   // ranges over a COPY of arr
+    arr[2] = 100
+    if i == 2 { fmt.Println(v) } // 3
+}
+
+for i, v := range &arr {  // ranges over arr itself, through the pointer
+    arr[2] = 100
+    if i == 2 { fmt.Println(v) } // 100
+}
+```
+
+- **An array is a value**, so `range arr` copies all of it up front (for a
+  `[1<<20]int`, that's 8 MB copied before the loop starts). `range &arr` or
+  `range arr[:]` iterate the original instead.
+- **A slice's length is fixed at the start.** Appending inside the loop doesn't
+  add iterations:
+
+  ```go
+  s := []int{1, 2, 3}
+  for range s { s = append(s, 0) } // runs 3 times; len(s) ends at 6
+  ```
+
+- **`v` is a copy of each element**, never a reference to it. That's why
+  `for _, pt := range points { pt.X = 100 }` changes nothing
+  (`01-basics/08-structs`).
+
+## 7. Ranging over a string decodes UTF-8
+
+`range` over a string doesn't hand you bytes. It **decodes UTF-8 as it goes**:
+the index is the *byte offset* where each character starts, and the value is a
+`rune` (a Unicode code point).
+
+```go
+for i, r := range "a\xffé" {
+    fmt.Printf("byte %d: %q  ", i, r)
+}
+// byte 0: 'a'  byte 1: '�'  byte 2: 'é'
+```
+
+`len("a\xffé")` is **4**: `é` takes two bytes, so there's no "byte 3" in the
+output. An invalid byte (`\xff`) never panics. It decodes as `U+FFFD`, the
+replacement character, and advances by exactly one byte. If you want raw
+bytes, index instead: `for i := 0; i < len(s); i++ { s[i] }`.
+
+## 8. One loop variable per iteration (Go 1.22)
+
+Until Go 1.22, a `for` loop had **one** variable `i` shared by every iteration.
+Anything that captured `&i` or closed over `i` saw the final value:
+
+```go
+var prints []func()
+for i := 0; i < 3; i++ {
+    prints = append(prints, func() { fmt.Print(i, " ") })
+}
+for _, p := range prints { p() }
+```
+
+The same file prints different things depending on the `go` line in `go.mod`:
+
+```
+go 1.21  →  3 3 3
+go 1.22  →  0 1 2
+```
+
+Since 1.22, **each iteration gets a fresh copy** of the loop variable. In a
+three-clause loop, the new copy is made at the start of each iteration from the
+previous one, and then the post statement (`i++`) runs on it. The change is
+tied to the module's `go` version, not the toolchain, so upgrading your Go
+installation can never silently change the behaviour of an old module.
+
+It isn't expensive. The compiler only creates real per-iteration variables
+when something can observe the difference, and it will tell you when it does:
+
+```bash
+$ go build -gcflags=-d=loopvar=2 .
+./main.go:7:6: loop variable i now per-iteration, stack-allocated
+```
+
+That becomes `heap-allocated` when a closure capturing `i` outlives the
+function. Loops that never capture their variable compile exactly as before.
+For the closure side of this story, see `02-intermediate/07-closures`.
+
+## 9. Range over functions: iterators (Go 1.23)
+
+`range` works over slices, arrays, strings, maps, channels, integers, and
+since Go 1.23, **functions**. That last one is how Go does custom iterators:
+
+```go
+// package iter
+type Seq[V any] func(yield func(V) bool)
+type Seq2[K, V any] func(yield func(K, V) bool)
+```
+
+An iterator is just a function that calls `yield` once per value. Here's
+`countdown` from `main.go`, with its trace when the loop breaks at 3:
+
+```go
+func countdown(n int) iter.Seq[int] {
+    return func(yield func(int) bool) {
+        for i := n; i > 0; i-- {
+            if !yield(i) {
+                return // the loop body did `break`: stop and clean up
+            }
+        }
+    }
+}
+
+for v := range countdown(5) {
+    if v == 3 { break }
+}
+```
+
+```
+  iterator: yielding 5
+  loop body got 5
+  iterator: yielding 4
+  loop body got 4
+  iterator: yielding 3
+  loop body got 3
+  iterator: consumer broke out, cleaning up
+```
+
+**What the compiler does:** it turns the loop body into the `yield` function
+and calls `countdown(5)` with it. Each `yield(i)` runs one iteration of the
+body. `continue` becomes "return `true` from yield", and `break` becomes "return
+`false`". `return`, `goto` or a labeled `break` out of the body are handled
+with hidden state the compiler adds around the call, so the loop still *reads*
+like an ordinary loop.
+
+**The contract:** once `yield` returns `false`, the iterator must stop. An
+iterator that ignores it and calls `yield` again is a bug that the runtime
+catches:
+
+```
+panic: runtime error: range function continued iteration after function for loop body returned false
+```
+
+The standard library is built around these types. `maps.Keys(m)` and
+`slices.Values(s)` return iterators, and functions like `slices.Sorted` and
+`slices.Collect` consume them:
+
+```go
+for _, name := range slices.Sorted(maps.Keys(ages)) { ... } // deterministic order
+```
+
+When you need to *pull* values one at a time instead (to merge two sequences,
+say), `iter.Pull` converts a push iterator into a `next()` function.
+
+## 10. Under the hood: bounds checks
+
+Every `s[i]` in Go is bounds-checked: if `i` is out of range you get a panic,
+not memory corruption. The check costs a compare and a branch, so the compiler
+removes it whenever it can **prove** the index is in range. You can ask it
+which checks survived:
+
+```go
+func sumRange(s []int) (t int) {
+    for _, v := range s { t += v }        // no check: range can't go out of bounds
+    return
+}
+
+func sumIndex(s []int, n int) (t int) {
+    for i := 0; i < n; i++ { t += s[i] }  // n could be > len(s)
+    return
+}
+```
+
+```bash
+$ go build -gcflags=-d=ssa/check_bce/debug=1 .
+./main.go:12:9: Found IsInBounds
+```
+
+Only `sumIndex` keeps its check. Rewrite its condition as `i < len(s)` and the
+compiler proves the bound itself, and the check disappears. This is one more
+reason `range` is the idiomatic default: it's clearer *and* it gives the
+optimizer a guarantee for free.
+
 
 ---
 
@@ -96,6 +281,11 @@ see this pattern used in `02-intermediate/05-select-statement`.
 | `for cond { }` | `while (cond) { }` |
 | `for { }` | `while (true) { }` |
 | `break` / `continue` | exit loop / skip to next iteration |
+| `break label` / `continue label` | target an outer loop by name |
+| `for i, v := range arr` | ranges over a **copy** of the array; use `&arr` to avoid it |
+| `for i, r := range str` | `i` = byte offset, `r` = decoded rune |
+| `for v := range seq` | `seq` is an `iter.Seq[V]`, Go 1.23+ |
+| loop variables | one fresh copy **per iteration** since Go 1.22 |
 
 
 ---
