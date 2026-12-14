@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: review-flaky-service
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The review finds and explains the planted bugs (unsynchronized cache map,
+  WaitGroup.Add inside the goroutine, typed-nil error from validate, shared
+  backing array in WithDefaultTags, leaked goroutine in FetchWithTimeout,
+  defer inside the ExportAll loop, unclosed response body and no client
+  timeout), and the fixed store.go compiles, vets clean and fixes all of them.

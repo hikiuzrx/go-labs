@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: optimize-report-builder
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  BuildReport is faster and allocates less with byte-identical output: the
+  existing test still passes, a benchmark exists, and before/after numbers
+  (ns/op, B/op, allocs/op) are reported from actual runs.

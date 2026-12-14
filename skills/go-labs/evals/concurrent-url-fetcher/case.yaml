@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: concurrent-url-fetcher
+expected_outcome: |
+  fetch.go implements a bounded (max 5 in flight), cancel-on-first-error
+  concurrent downloader that preserves input order, uses context cancellation
+  and a 10s per-request timeout, closes response bodies, and treats non-2xx as
+  errors; fetch_test.go uses httptest (no real network) and passes with -race.
