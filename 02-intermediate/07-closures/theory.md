@@ -89,7 +89,7 @@ for _, f := range funcs { f() }
 
 - **Go ≤ 1.21:** prints `3 3 3` — all closures captured the *same* `i`, and by
   the time they ran the loop was done (`i == 3`).
-- **Go 1.22+ (you're on 1.24.6):** prints `0 1 2` — the loop variable is now a
+- **Go 1.22+** (decided by the `go` line in `go.mod`): prints `0 1 2` — the loop variable is now a
   **fresh variable each iteration**.
 
 The old fix — shadowing — still works and is still explicit:
@@ -138,14 +138,117 @@ is better as a struct.
 
 ---
 
-## 7. Gotchas & things to remember
+## 7. Under the hood: what a closure is in memory
+
+A function value is a pointer to a small record. For a closure, that record
+is the **code pointer followed by the captured variables**:
+
+```
+counter ──► ┌──────────────────────────────┐
+            │ fn:  main.makeCounter.func1  │  code pointer (first word)
+            │ &count ───────────────────────────►  count: 3   (on the heap)
+            └──────────────────────────────┘
+```
+
+The closure body is compiled to an ordinary function with a generated name,
+`main.makeCounter.func1` (`outer.funcN`). That's the name you'll see in panics,
+stack traces and CPU profiles. When it's called, the runtime passes the record's
+address in a dedicated **closure context register** (`DX` on amd64), and the
+body reads its captured variables through it. Here is `count++; return count`,
+compiled:
+
+```asm
+TEXT main.makeCounter.func1(SB), NOSPLIT|NEEDCTXT|NOFRAME|ABIInternal, $0-0
+    MOVQ    8(DX), CX      ; CX = &count   (word 1 of the record; word 0 is fn)
+    MOVQ    (CX), AX       ; AX = count
+    INCQ    AX             ; AX++
+    MOVQ    AX, (CX)       ; count = AX
+    RET                    ; result in AX
+```
+
+`NEEDCTXT` marks it as needing that context register. At the call site, the
+caller loads the code pointer from the record's first word and calls through
+it: `MOVQ (DX), CX; CALL CX`. That's one extra load compared to a direct
+call, and the reason closures can't be inlined unless the compiler can see
+exactly which function is being called.
+
+## 8. By value or by reference? The compiler decides
+
+The rule in section 2 says closures capture **variables**. Semantically that's
+always true, but the compiler is allowed to *copy* a variable into the
+closure record when nobody could tell the difference. Ask it:
+
+```bash
+$ go build -gcflags=-m=2 . 2>&1 | grep capturing
+./main.go:9:2:   makeCounter capturing by ref: count (addr=false assign=true width=8)
+./main.go:16:18: makeGreeter capturing by value: name (addr=false assign=false width=16)
+```
+
+- `count` is **assigned** after capture (`count++`), so the record holds a
+  *pointer* to it, and `count` itself has to live somewhere shared.
+- `name` is never reassigned and never has its address taken, so copying its
+  16-byte string header into the record is indistinguishable from sharing it.
+  It's captured **by value**: one less indirection and one less allocation.
+
+The compiler copies only when the variable is never reassigned, its address
+is never taken, and it's small (up to 128 bytes). Everything else is captured
+by reference. You never need to think about this for correctness, because it's
+invisible by design. It only shows up in performance.
+
+## 9. When a closure costs an allocation
+
+Two things might need heap memory: the **closure record**, and each
+**by-reference variable** it captures. Whether they do is escape analysis
+(`01-basics/09-pointers`):
+
+```bash
+$ go build -gcflags='-m -l' .        # -l: disable inlining to see the raw decision
+./main.go:9:2:  moved to heap: count
+./main.go:10:9: func literal escapes to heap
+./main.go:22:9: func literal does not escape
+```
+
+`makeCounter` returns its closure, so both the record and `count` must outlive
+the call and go on the heap. A closure used only inside its function
+(`localOnly`'s `add`) doesn't escape, so it lives on the stack. `main.go`
+measures this directly with `testing.AllocsPerRun`:
+
+```
+allocs when the closure escapes:   2      // count + the closure record
+allocs when it's only used locally: 0     // inlined; nothing outlives the call
+```
+
+The same `makeCounter` costs 2 allocations or 0 depending on **how it's
+used**. Once inlined into a caller that drops the result, nothing escapes.
+That's why "closures allocate" isn't a rule. Check with `-gcflags=-m` before
+optimizing anything.
+
+## 10. The loop-variable fix, as the compiler sees it
+
+The Go 1.22 change from section 4 is implemented exactly with this machinery.
+Each iteration gets its own `i`, and the compiler tells you where it put it:
+
+```bash
+$ go build -gcflags=-d=loopvar=2 .
+./main.go:7:6: loop variable i now per-iteration, stack-allocated
+```
+
+If the closures capturing `i` escape the function, that becomes
+`heap-allocated`: one small allocation per iteration, and only for loops whose
+variable is actually captured. Loops that don't capture compile exactly as
+before. More on the loop side in `01-basics/04-loops`.
+
+---
+
+## 11. Gotchas & things to remember
 
 - **Concurrency:** if multiple goroutines call a closure that mutates a captured
   variable, that's a **data race**. Guard with a mutex or use channels.
 - **`defer` timing:** captured variables are read when the deferred func runs,
   not when it's scheduled (see §5).
-- **Memory:** captured variables escape to the heap and live as long as the
-  closure. Usually negligible; occasionally relevant in hot loops.
+- **Memory:** a closure that outlives its function puts its record and its
+  by-reference captures on the heap (§9). Local-only closures usually cost
+  nothing.
 - **Each call to a factory makes independent state:** two counters from
   `makeCounter()` don't share `count`.
 
@@ -159,6 +262,9 @@ is better as a struct.
 - Great for generators, callbacks, encapsulated state, and deferred logic.
 - The `3 3 3` loop bug is fixed in Go 1.22+, but the capture-the-variable rule
   still governs everything else.
+- Underneath, a closure is a code pointer plus captured variables, called
+  through a context register. Whether it allocates is up to escape analysis
+  (`-gcflags=-m`).
 
 
 ---

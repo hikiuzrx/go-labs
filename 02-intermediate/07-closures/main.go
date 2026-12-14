@@ -2,7 +2,10 @@ package main
 
 import (
 	"fmt"
+	"reflect"
+	"runtime"
 	"strings"
+	"testing"
 )
 
 // A closure is a function VALUE that remembers and can access variables from
@@ -213,4 +216,42 @@ func main() {
 	demoDeferClosure()
 	fmt.Println()
 	demoPracticalClosure()
+	fmt.Println()
+	demoUnderTheHood()
+}
+
+// === 8. Under the hood: names and allocations ===
+//
+// A closure is compiled to an ordinary function with a generated name
+// (outer.funcN) plus a small heap or stack record holding its code pointer and
+// captured variables. Whether that record -- and each captured variable --
+// costs a heap allocation depends on escape analysis: a closure that outlives
+// its creator must live on the heap; one that's only used locally doesn't.
+// Inspect the compiler's decisions with:
+//
+//	go build -gcflags=-m=2 main.go 2>&1 | grep capturing
+
+var keep func() int // a package-level sink: storing here forces escape
+
+// funcName looks up the compiled name of a func value. reflect's Pointer()
+// returns the code address held in the first word of the func's record.
+func funcName(f any) string {
+	return runtime.FuncForPC(reflect.ValueOf(f).Pointer()).Name()
+}
+
+func demoUnderTheHood() {
+	fmt.Println("=== 8. Under the hood ===")
+
+	counter := makeCounter()
+	fmt.Println("makeCounter() returned:", funcName(counter))
+	fmt.Println("a literal inside demoUnderTheHood is:", funcName(func() {}))
+
+	// Escapes (stored in a package variable): the captured `count` and the
+	// closure record are both heap-allocated.
+	escaping := testing.AllocsPerRun(1000, func() { keep = makeCounter() })
+	fmt.Println("allocs when the closure escapes:  ", escaping)
+
+	// Used and dropped right away: after inlining, nothing escapes.
+	local := testing.AllocsPerRun(1000, func() { _ = makeCounter()() })
+	fmt.Println("allocs when it's only used locally:", local)
 }
