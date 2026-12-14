@@ -1,1 +1,40 @@
+# Build output: `go build` in a lesson folder names the binary after it, and
+# the toolchain challenges cross-compile (demo.exe).
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+/bin/
+/dist/
+
+# Profiling and benchmarking (03-advanced/06-profiling-and-benchmarks, and
+# the skill's measure-first workflow)
+*.out
+*.prof
+*.pprof
+old.txt
+new.txt
+default.pgo
+
+# Coverage
+*.cover
+coverage.*
+
+# Local multi-module setups
+go.work
+go.work.sum
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Claude Code per-machine settings (permissions)
+.claude/settings.local.json
+
+# Skill test runs: the skill-creator workspace and `claude plugin eval` reports
 skills/go-labs-workspace/
+skills/go-labs/evals/results/
