@@ -1,0 +1,28 @@
+go-labs written content
+Copyright (c) 2026 Gueracha Ramzi Wassim
+
+The written content of go-labs is licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License
+(CC BY-NC-SA 4.0).
+
+  Summary:  https://creativecommons.org/licenses/by-nc-sa/4.0/
+  Legal:    https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+What this covers:
+  - every theory.md and cards.md file
+  - the other lesson documents (e.g. HOW_MAPS_WORK.md, diagrams.md)
+  - README.MD, nextsteps.md and the artwork in .github/assets/
+
+In short, you may share and adapt this content as long as you:
+  - give appropriate credit to go-labs (with a link to
+    https://github.com/hikiuzrx/go-labs or https://go-labs-site.vercel.app),
+  - don't use it for commercial purposes, and
+  - distribute your adaptations under the same license.
+
+The source code in this repository is licensed under the MIT License instead;
+see LICENSE.
+
+Third-party material:
+  The go-labs gopher is adapted from the Go gopher, designed by Renée French
+  and licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  This attribution must be kept in any reuse of the artwork.
