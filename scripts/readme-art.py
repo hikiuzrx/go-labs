@@ -24,13 +24,13 @@ THEMES = {
         bg="#0b1220", panel="#111a2e", border="#1f2937", text="#f4f4f5",
         muted="#a1a1aa", dim="#71717a", kw="#5DC9E2", num="#F59E0B",
         str="#86efac", red="#f87171", green="#4ade80", amber="#fbbf24",
-        on_grad="#0b1220",
+        on_grad="#0b1220", claude="#D97757",
     ),
     "light": dict(
         bg="#fafafa", panel="#ffffff", border="#e4e4e7", text="#18181b",
         muted="#52525b", dim="#a1a1aa", kw="#0284a8", num="#b45309",
         str="#15803d", red="#dc2626", green="#16a34a", amber="#b45309",
-        on_grad="#ffffff",
+        on_grad="#ffffff", claude="#c4623f",
     ),
 }
 
@@ -241,12 +241,60 @@ def cta(t, gopher):
     return card(326, "Are you ready to become a gopher? Open the course at go-labs-site.vercel.app", "\n".join(body), t)
 
 
+# The Claude Code pixel mascot (same grid as the website's ClaudeCodeMascot).
+MASCOT = [(2, 0, 13, 1), (2, 1, 2, 2), (5, 1, 7, 2), (13, 1, 2, 2), (0, 3, 17, 2),
+          (2, 5, 13, 3), (3, 8, 1, 2), (5, 8, 1, 2), (11, 8, 1, 2), (13, 8, 1, 2)]
+
+
+def mascot(x, y, cell, color):
+    rects = "".join(
+        f'<rect x="{x + rx * cell}" y="{y + ry * cell}" width="{w * cell}" height="{h * cell}"/>'
+        for rx, ry, w, h in MASCOT
+    )
+    return (f'    <g fill="{color}" shape-rendering="crispEdges">{rects}'
+            '<animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="3s" repeatCount="indefinite"/></g>')
+
+
+def skill(t, gopher):
+    h = 510
+    body = [
+        mascot(1104, 34, 6, t["claude"]),
+        # bottom-left corner, clear of the button (which ends at y=368)
+        f'    <image x="22" y="{h - 118}" width="100" height="100" xlink:href="{gopher}">'
+        '<animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="3s" begin="-1.5s" repeatCount="indefinite"/></image>',
+        text(80, 92, "// new · for claude code", t, size=22, color="claude"),
+        text(76, 158, "Teach your AI", t, size=56, font=SANS, weight=700, spacing=-2),
+        text(76, 222, "how Go works.", t, size=56, color="grad", font=SANS, weight=700, spacing=-2),
+        text(80, 270, "Runtime internals, concurrency, performance and", t, size=20, color="muted", font=SANS),
+        text(80, 298, "package guidance for Claude Code, plus 90 gotchas.", t, size=20, color="muted", font=SANS),
+        f'    <rect x="80" y="318" width="236" height="50" rx="25" fill="{t["claude"]}"/>',
+        text(198, 350, "Get the skill →", t, size=20, color="#ffffff", font=SANS, weight=700, anchor="middle"),
+        panel(680, 120, 520, 300, t),
+    ]
+    lines = [
+        [("> ", "dim"), ("fetch 200 urls, max 5 at a time", "text")],
+        [],
+        [("⏺ Skill(go-labs)", "claude")],
+        [("  ⎿ references/concurrency.md", "dim")],
+        [],
+        [("g, ctx := errgroup.", "text"), ("WithContext", "kw"), ("(ctx)", "text")],
+        [("g.", "text"), ("SetLimit", "kw"), ("(", "text"), ("5", "num"), (")", "text")],
+        [("// bounded, cancels on first error", "dim")],
+        [("✓ go vet · go test -race", "green")],
+    ]
+    for i, line in enumerate(lines):
+        if line:
+            body.append(f'    <text x="704" y="{160 + i * 30}" font-family="{MONO}" font-size="18" xml:space="preserve">{spans(line, t)}</text>')
+    return card(h, "Teach your AI how Go works: the go-labs skill for Claude Code", "\n".join(body), t)
+
+
 def main():
     gopher = gopher_png()
     cards = {
         "puzzle": puzzle, "features": features, "path": path,
         "breakit": breakit, "terminal": terminal,
         "cta": lambda t: cta(t, gopher),
+        "skill": lambda t: skill(t, gopher),
     }
     for name, fn in cards.items():
         for theme, t in THEMES.items():

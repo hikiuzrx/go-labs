@@ -207,6 +207,15 @@ intuition against the standard library first.
 
 ## <img src="./.github/assets/claude.svg" width="24" height="24" alt=""> Use go-labs in Claude Code
 
+<p align="center">
+  <a href="https://go-labs-site.vercel.app/skill">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/skill-dark.svg">
+    <img src="./.github/assets/skill-light.svg" alt="Teach your AI how Go works: the go-labs skill for Claude Code" width="100%">
+  </picture>
+  </a>
+</p>
+
 go-labs also ships as a **[Claude Code](https://docs.claude.com/en/docs/claude-code/overview) skill**.
 Whenever you write, review or optimize Go, Claude gets this course's verified
 mechanics: runtime internals (slices, Swiss-table maps, interfaces, closures,
