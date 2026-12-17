@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 436" width="1280" height="436" role="img" aria-label="The path: Basics 11/11, Intermediate 14/14, Advanced 5/11, Projects coming next">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 436" width="1280" height="436" role="img" aria-label="The path: Basics 11/11, Intermediate 14/14, Advanced 6/11, Projects coming next">
   <defs>
     <linearGradient id="go" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#5DC9E2"/>
@@ -34,8 +34,8 @@
     <text x="787" y="296" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" text-anchor="middle" fill="#a1a1aa" xml:space="preserve">03</text>
     <text x="787" y="332" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#18181b" xml:space="preserve">Advanced</text>
     <rect x="687" y="352" width="200" height="8" rx="4" fill="#e4e4e7"/>
-    <rect x="687" y="352" width="90" height="8" rx="4" fill="url(#go)"/>
-    <text x="787" y="392" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" text-anchor="middle" fill="#52525b" xml:space="preserve">5 / 11 lessons</text>
+    <rect x="687" y="352" width="109" height="8" rx="4" fill="url(#go)"/>
+    <text x="787" y="392" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" text-anchor="middle" fill="#52525b" xml:space="preserve">6 / 11 lessons</text>
     <circle cx="1080" cy="232" r="24" fill="#fafafa" stroke="#a1a1aa" stroke-width="3" stroke-dasharray="6 6"/>
     <text x="1080" y="296" font-family="'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" text-anchor="middle" fill="#a1a1aa" xml:space="preserve">04</text>
     <text x="1080" y="332" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#18181b" xml:space="preserve">Projects</text>

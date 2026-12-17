@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/hikiuzrx/go-labs/actions/workflows/lessons.yml"><img src="https://github.com/hikiuzrx/go-labs/actions/workflows/lessons.yml/badge.svg" alt="every lesson compiles and runs"></a>
-  <img src="https://img.shields.io/badge/lessons-30-5DC9E2" alt="30 lessons">
+  <img src="https://img.shields.io/badge/lessons-31-5DC9E2" alt="31 lessons">
   <img src="https://img.shields.io/badge/flashcards-209-CE3262" alt="209 flashcards">
   <img src="https://img.shields.io/badge/break--it_challenges-90-F59E0B" alt="90 break-it challenges">
   <img src="https://img.shields.io/badge/go-1.24%2B-00ADD8?logo=go&logoColor=white" alt="Go 1.24+">
@@ -83,7 +83,7 @@ you read, then something you **break on purpose**.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/path-dark.svg">
-    <img src="./.github/assets/path-light.svg" alt="The path: Basics 11/11, Intermediate 14/14, Advanced 5/11, Projects coming next" width="100%">
+    <img src="./.github/assets/path-light.svg" alt="The path: Basics 11/11, Intermediate 14/14, Advanced 6/11, Projects coming next" width="100%">
   </picture>
 </p>
 
@@ -146,7 +146,7 @@ you read, then something you **break on purpose**.
 | 03 | [concurrency-patterns](./03-advanced/03-concurrency-patterns) | worker pools, pipelines, pub/sub, semaphores |
 | 04 | [reflection](./03-advanced/04-reflection) | Pike's three laws, settability |
 | 05 | [cgo](./03-advanced/05-cgo) | calling C from Go and back, `cgo.Handle` |
-| 06 | profiling-and-benchmarks | 🔜 |
+| 06 | [profiling-and-benchmarks](./03-advanced/06-profiling-and-benchmarks) | benchmarks vs. profiles, `pprof`, why measurements lie (theory only) |
 | 07 | build-tags | 🔜 |
 | 08 | embedding | 🔜 |
 | 09 | custom-http-server | 🔜 |
